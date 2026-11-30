@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>혜수스 플랜 (HYESOO'S PLAN) - 게임 규칙 브리핑</title>
+    <!-- Google Fonts: 묵직한 명조(Noto Serif KR)와 세련된 고딕(Noto Sans KR) & 영문 타이틀(Cinzel) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Noto+Sans+KR:wght@300;400;500;700;900&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --gold: #D4AF37;
+            --gold-bright: #F5D77F;
+            --gold-dim: rgba(212, 175, 55, 0.25);
+            --platinum: #E5E4E2;
+            --crimson: #D92B2B;
+            --bg-dark: #060608;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-dark);
+            color: var(--platinum);
+            font-family: 'Noto Sans KR', sans-serif;
+            overflow: hidden;
+        }
+
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+
+        .font-serif-kr {
+            font-family: 'Noto Serif KR', serif;
+        }
+
+        /* 배경 캔버스 */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        /* 비네팅 & 필름 그레인 질감 오버레이 */
+        .vignette-overlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at center, transparent 40%, rgba(0, 0, 0, 0.88) 100%);
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .scanline-overlay {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.22) 50%);
+            background-size: 100% 4px;
+            pointer-events: none;
+            z-index: 3;
+            opacity: 0.4;
+        }
+
+        /* 스테이지 컨테이너 */
+        #stage {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 4vw 6.5rem 4vw;
+        }
+
+        /* 장면 전환 애니메이션 */
+        .scene {
+            display: none;
+            width: 100%;
+            max-width: 1320px;
+            opacity: 0;
+            transform: scale(0.97) translateY(12px);
+            transition: opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1), transform 0.85s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .scene.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 1;
+            transform: scale(1) translateY(0);
+        }
+
+        /* 금빛 글로우 & 테두리 스타일 */
+        .gold-text-glow {
+            color: var(--gold-bright);
+            text-shadow: 0 0 25px rgba(212, 175, 55, 0.55), 0 0 60px rgba(212, 175, 55, 0.25);
+        }
+
+        .crimson-text-glow {
+            color: #FF4D4D;
+            text-shadow: 0 0 20px rgba(217, 43, 43, 0.7);
+        }
+
+        .devil-card {
+            background: linear-gradient(145deg, rgba(18, 18, 22, 0.88), rgba(10, 10, 13, 0.94));
+            border: 1px solid rgba(212, 175, 55, 0.32);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.75), inset 0 0 20px rgba(212, 175, 55, 0.05);
+            backdrop-filter: blur(8px);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .devil-card.highlight-card {
+            border-color: var(--gold-bright);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.28), inset 0 0 25px rgba(212, 175, 55, 0.12);
+            transform: translateY(-4px);
+        }
+
+        .devil-card.crimson-card {
+            border-color: rgba(217, 43, 43, 0.55);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.8), inset 0 0 25px rgba(217, 43, 43, 0.1);
+        }
+
+        /* 순차 등장 아이템 */
+        .stagger-item {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .stagger-item.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 상단 레터박스 & HUD */
+        .top-hud {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 20;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.1rem 2.2rem;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.85), transparent);
+            pointer-events: none;
+        }
+
+        /* 하단 자막 영역 */
+        .subtitle-container {
+            position: fixed;
+            bottom: 4.4rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 25;
+            width: 90%;
+            max-width: 980px;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .subtitle-box {
+            display: inline-block;
+            background: rgba(5, 5, 7, 0.82);
+            border-top: 1px solid rgba(212, 175, 55, 0.35);
+            border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+            padding: 0.65rem 1.8rem;
+            border-radius: 6px;
+            font-size: clamp(1.05rem, 1.8vw, 1.45rem);
+            font-weight: 500;
+            letter-spacing: 0.02em;
+            color: #F5F5F5;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7);
+            transition: opacity 0.3s ease;
+        }
+
+        /* 하단 컨트롤 바 */
+        .control-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 30;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.95), rgba(0, 0, 0, 0.7) 75%, transparent);
+            padding: 0.75rem 2rem 0.9rem 2rem;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+        }
+
+        .control-bar.hidden-controls {
+            opacity: 0;
+            transform: translateY(15px);
+            pointer-events: none;
+        }
+
+        /* 시작 오버레이 화면 */
+        #start-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: radial-gradient(circle at center, rgba(16, 15, 20, 0.92), rgba(4, 4, 6, 0.98));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 1.5rem;
+            transition: opacity 0.7s ease, visibility 0.7s ease;
+        }
+
+        #start-overlay.fade-out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .btn-gold-start {
+            position: relative;
+            background: linear-gradient(135deg, rgba(212, 175, 55, 0.18), rgba(212, 175, 55, 0.05));
+            border: 1.5px solid var(--gold);
+            color: var(--gold-bright);
+            padding: 1.1rem 3rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(212, 175, 55, 0.25);
+            transition: all 0.3s ease;
+        }
+
+        .btn-gold-start:hover {
+            background: var(--gold);
+            color: #08080A;
+            box-shadow: 0 0 40px rgba(212, 175, 55, 0.65);
+            transform: scale(1.03);
+        }
+
+        /* 카운트다운 펄스 */
+        @keyframes pulseScale {
+            0% { transform: scale(0.85); opacity: 0; }
+            25% { transform: scale(1.05); opacity: 1; }
+            85% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0.95); opacity: 0.2; }
+        }
+
+        .countdown-number {
+            animation: pulseScale 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* 가로 구분선 확장 애니메이션 */
+        .gold-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--gold), transparent);
+            width: 0%;
+            transition: width 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .scene.active .gold-divider {
+            width: 100%;
+        }
+
+        /* 10만 포인트 & 역할카드 빛나는 스캔 라인 효과 */
+        @keyframes goldShimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .shimmer-gold-border {
+            background: linear-gradient(90deg, rgba(212,175,55,0.12) 0%, rgba(245,215,127,0.35) 50%, rgba(212,175,55,0.12) 100%);
+            background-size: 200% auto;
+            animation: goldShimmer 4s linear infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 3D 와이어프레임 & 기하학 파티클 캔버스 -->
+    <canvas id="bg-canvas"></canvas>
+    <div class="vignette-overlay"></div>
+    <div class="scanline-overlay"></div>
+
+    <!-- 초기 브리핑 시작 오버레이 (브라우저 오디오/음성 정책 활성화용) -->
+    <div id="start-overlay">
+        <div class="mb-4 text-xs md:text-sm tracking-[0.35em] text-[#D4AF37] uppercase font-cinzel">
+            MATHEMATICS &amp; PROBABILITY SIMULATION
+        </div>
+        <h1 class="font-cinzel text-4xl md:text-6xl font-black tracking-[0.18em] gold-text-glow mb-3">
+            HYESOO'S PLAN
+        </h1>
+        <p class="font-serif-kr text-xl md:text-2xl text-gray-300 tracking-[0.2em] mb-8">
+            혜수스 플랜 : 설계된 확률의 게임
+        </p>
+
+        <button id="btn-launch" class="btn-gold-start font-serif-kr mb-6">
+            ▶ 게임 브리핑 시작하기
+        </button>
+
+        <div class="flex flex-wrap justify-center gap-3 text-xs md:text-sm text-gray-400 max-w-2xl">
+            <span class="px-3 py-1 rounded bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#F5D77F]">🎙️ AI 데블스 플랜 성우 중저음 보이스 탑재</span>
+            <span class="px-3 py-1 rounded bg-white/5 border border-white/10">⌨️ 스페이스바: 일시정지 · 방향키(←/→): 장면 이동</span>
+            <span class="px-3 py-1 rounded bg-white/5 border border-white/10">🖥️ F11 또는 우측 하단 버튼: 전체화면</span>
+        </div>
+    </div>
+
+    <!-- 상단 시네마틱 HUD -->
+    <header class="top-hud">
+        <div class="flex items-center gap-3">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#D4AF37] animate-pulse"></span>
+            <span class="font-cinzel text-xs md:text-sm tracking-[0.25em] text-[#D4AF37] font-bold">
+                HYESOO'S PLAN // SYSTEM BRIEFING
+            </span>
+        </div>
+        <div class="flex items-center gap-4 text-xs md:text-sm tracking-widest text-gray-400 font-mono">
+            <span id="hud-voice-status" class="hidden sm:inline text-xs text-[#F5D77F]/80">VOICE : AI NARRATOR</span>
+            <span id="hud-scene-indicator">SCENE 01 / 06</span>
+            <span id="hud-timer" class="text-[#D4AF37]">00:00</span>
+        </div>
+    </header>
+
+    <!-- 메인 영상 스테이지 -->
+    <main id="stage">
+
+        <!-- [SCENE 0] 오프닝 타이틀 -->
+        <section id="scene-0" class="scene text-center">
+            <div class="text-xs md:text-base tracking-[0.45em] text-[#D4AF37] uppercase font-cinzel mb-4 stagger-item" data-delay="200">
+                THE SIMULATION OF PROBABILITY
+            </div>
+            <h1 class="font-cinzel text-5xl sm:text-7xl md:text-8xl font-black tracking-[0.14em] gold-text-glow mb-4 stagger-item" data-delay="500">
+                HYESOO'S PLAN
+            </h1>
+            <div class="gold-divider max-w-2xl my-4"></div>
+            <h2 class="font-serif-kr text-3xl sm:text-4xl md:text-5xl font-bold tracking-[0.25em] text-white mt-3 mb-4 stagger-item" data-delay="900">
+                혜수스 플랜
+            </h2>
+            <p class="text-base sm:text-xl md:text-2xl text-[#D4AF37]/90 tracking-[0.2em] font-light stagger-item" data-delay="1300">
+                “설계된 확률의 게임”
+            </p>
+        </section>
+
+        <!-- [SCENE 1] PART 01. 5가지 역할의 분배 -->
+        <section id="scene-1" class="scene">
+            <div class="text-center mb-6 md:mb-8 w-full">
+                <div class="text-xs md:text-sm tracking-[0.35em] text-[#D4AF37] font-cinzel mb-1">PART 01 // THE 5 ROLES</div>
+                <h2 class="font-serif-kr text-2xl sm:text-4xl md:text-5xl font-bold text-white tracking-wider">
+                    다섯 가지 역할의 분배
+                </h2>
+                <div class="gold-divider max-w-xl mx-auto mt-3"></div>
+            </div>
+
+            <!-- 상단 특수 역할 4개 그리드 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full mb-4">
+                <!-- 1. 하우스 주인 -->
+                <div class="devil-card rounded-lg p-5 stagger-item flex flex-col justify-between" data-delay="300">
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs font-cinzel tracking-widest text-[#D4AF37]">ROLE 01</span>
+                            <span class="px-2.5 py-0.5 rounded bg-[#D4AF37]/20 border border-[#D4AF37] text-[#F5D77F] text-sm font-bold">1명</span>
+                        </div>
+                        <h3 class="font-serif-kr text-xl md:text-2xl font-bold text-white mb-2">하우스 주인</h3>
+                        <p class="text-sm text-gray-300 leading-relaxed">
+                            게임의 전체 규칙과 자본 흐름을 통제하는 <span class="text-[#F5D77F] font-semibold">판의 설계자</span>이자 최종 자본 관리자
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-2 border-t border-white/10 text-xs text-[#D4AF37]/80 font-mono">
+                        AUTHORITY : SYSTEM MASTER
+                    </div>
+                </div>
+
+                <!-- 2. 딜러 -->
+                <div class="devil-card rounded-lg p-5 stagger-item flex flex-col justify-between" data-delay="800">
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs font-cinzel tracking-widest text-[#D4AF37]">ROLE 02</span>
+                            <span class="px-2.5 py-0.5 rounded bg-[#D4AF37]/20 border border-[#D4AF37] text-[#F5D77F] text-sm font-bold">3명</span>
+                        </div>
+                        <h3 class="font-serif-kr text-xl md:text-2xl font-bold text-white mb-2">딜러</h3>
+                        <p class="text-sm text-gray-300 leading-relaxed">
+                            주사위·동전·원판 각 게임 부스를 전담 운영하며 <span class="text-[#F5D77F] font-semibold">승패 판정 및 배당</span> 집행
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-2 border-t border-white/10 text-xs text-[#D4AF37]/80 font-mono">
+                        AUTHORITY : GAME OPERATOR
+                    </div>
+                </div>
+
+                <!-- 3. 대부업자 -->
+                <div class="devil-card crimson-card rounded-lg p-5 stagger-item flex flex-col justify-between" data-delay="1300">
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs font-cinzel tracking-widest text-[#FF5E5E]">ROLE 03</span>
+                            <span class="px-2.5 py-0.5 rounded bg-[#D92B2B]/25 border border-[#D92B2B] text-[#FF8080] text-sm font-bold">2명</span>
+                        </div>
+                        <h3 class="font-serif-kr text-xl md:text-2xl font-bold text-white mb-2">대부업자</h3>
+                        <p class="text-sm text-gray-300 leading-relaxed">
+                            자본을 모두 잃어 파산 위기에 몰린 참가자에게 <span class="text-[#FF8080] font-semibold">고금리 대출 자금</span>을 공급
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-2 border-t border-white/10 text-xs text-[#FF8080]/80 font-mono">
+                        AUTHORITY : HIGH-INTEREST DEBT
+                    </div>
+                </div>
+
+                <!-- 4. 유인책 및 플레이어 -->
+                <div class="devil-card rounded-lg p-5 stagger-item flex flex-col justify-between" data-delay="1800">
+                    <div>
+                        <div class="flex justify-between items-center mb-3">
+                            <span class="text-xs font-cinzel tracking-widest text-[#D4AF37]">ROLE 04</span>
+                            <span class="px-2.5 py-0.5 rounded bg-[#D4AF37]/20 border border-[#D4AF37] text-[#F5D77F] text-sm font-bold">4명</span>
+                        </div>
+                        <h3 class="font-serif-kr text-xl md:text-2xl font-bold text-white mb-2">유인책 및 플레이어</h3>
+                        <p class="text-sm text-gray-300 leading-relaxed">
+                            일반 참가자 속에 섞여 <span class="text-[#F5D77F] font-semibold">승리와 대박을 과시</span>하며 고액 배팅을 유도하는 존재
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-2 border-t border-white/10 text-xs text-[#D4AF37]/80 font-mono">
+                        AUTHORITY : HIDDEN DECOY
+                    </div>
+                </div>
+            </div>
+
+            <!-- 하단 다수 인원: 5. 일반 플레이어 -->
+            <div class="devil-card highlight-card rounded-lg p-5 w-full stagger-item flex flex-col md:flex-row items-center justify-between gap-4" data-delay="2400">
+                <div class="flex items-center gap-4">
+                    <div class="px-4 py-2 rounded bg-[#D4AF37] text-black font-black font-cinzel text-sm md:text-base tracking-wider shrink-0">
+                        ROLE 05 · 나머지 전원
+                    </div>
+                    <div>
+                        <h3 class="font-serif-kr text-xl md:text-2xl font-bold text-white">일반 플레이어 (나머지 인원 전체)</h3>
+                        <p class="text-sm md:text-base text-gray-300">
+                            초기 자본 10만 포인트를 지급받아 세 가지 게임에 도전하며 <span class="text-[#F5D77F] font-semibold">최고 자산을 목표로 생존</span>해야 하는 참가자
+                        </p>
+                    </div>
+                </div>
+                <div class="text-xs font-mono text-[#F5D77F] border border-[#D4AF37]/40 px-3 py-1.5 rounded shrink-0">
+                    TARGET : SURVIVE &amp; ACCUMULATE
+                </div>
+            </div>
+        </section>
+
+        <!-- [SCENE 2] PART 02. 초기 자본 지급 및 역할 카드·금액 확인 (신규 핵심 장면) -->
+        <section id="scene-2" class="scene text-center">
+            <div class="text-xs md:text-sm tracking-[0.35em] text-[#D4AF37] font-cinzel mb-1">
+                PART 02 // INITIAL CAPITAL &amp; VERIFICATION
+            </div>
+            <h2 class="font-serif-kr text-2xl sm:text-4xl md:text-5xl font-bold text-white tracking-wider">
+                초기 자본 지급 및 신분 확인
+            </h2>
+            <div class="gold-divider max-w-xl mx-auto my-4"></div>
+
+            <!-- 중앙 10만 포인트 지급 안내 카드 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-5xl my-3 text-left">
+                <!-- 좌측: 초기 자본 100,000 PT 엠블럼 -->
+                <div class="devil-card highlight-card rounded-xl p-6 sm:p-7 stagger-item flex flex-col justify-between" data-delay="350">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-cinzel tracking-widest text-[#D4AF37]">INITIAL CAPITAL</span>
+                            <span class="px-2.5 py-0.5 rounded bg-white/10 text-gray-300 text-xs font-semibold">하우스 주인 제외 전원</span>
+                        </div>
+                        <div class="font-cinzel text-4xl sm:text-5xl font-black gold-text-glow tracking-wider my-2">
+                            100,000 PT
+                        </div>
+                        <div class="font-serif-kr text-xl sm:text-2xl font-bold text-white mb-3">
+                            각 10만 포인트 일괄 지급
+                        </div>
+                        <p class="text-sm sm:text-base text-gray-300 leading-relaxed">
+                            <strong class="text-[#F5D77F]">하우스 주인(1명)을 제외한 모든 참가자</strong>(딜러, 대부업자, 유인책, 일반 플레이어 전원)에게 동일한 초기 자본 <strong class="text-white">10만 포인트</strong>가 지급됩니다.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-[#D4AF37]/30 flex justify-between text-xs font-mono text-[#F5D77F]">
+                        <span>STARTING BALANCE</span>
+                        <span>100,000 POINTS / PLAYER</span>
+                    </div>
+                </div>
+
+                <!-- 우측: 역할 카드 & 금액 즉시 확인 지시 -->
+                <div class="devil-card rounded-xl p-6 sm:p-7 stagger-item flex flex-col justify-between border-[#F5D77F]" data-delay="1100">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-cinzel tracking-widest text-[#F5D77F]">MANDATORY CHECK</span>
+                            <span class="px-2.5 py-0.5 rounded bg-[#D4AF37] text-black text-xs font-black">필수 확인</span>
+                        </div>
+                        <!-- 역할 카드 + 포인트 아이콘 SVG -->
+                        <div class="flex items-center gap-4 my-3">
+                            <div class="w-14 h-14 rounded-lg bg-[#D4AF37]/15 border border-[#D4AF37] flex items-center justify-center shrink-0">
+                                <svg class="w-8 h-8 text-[#F5D77F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <rect x="3" y="4" width="18" height="16" rx="2.5" />
+                                    <circle cx="9" cy="10" r="2.2" />
+                                    <path d="M5.5 16.5c.8-1.8 2.2-2.5 3.5-2.5s2.7.7 3.5 2.5" />
+                                    <path d="M15 9h3.5M15 13h3.5" />
+                                </svg>
+                            </div>
+                            <div>
+                                <h3 class="font-serif-kr text-xl sm:text-2xl font-bold text-white">
+                                    역할 카드 &amp; 보유 금액 확인
+                                </h3>
+                                <p class="text-xs sm:text-sm text-[#F5D77F]">타인에게 자신의 정체를 노출하지 마십시오</p>
+                            </div>
+                        </div>
+                        <p class="text-sm sm:text-base text-gray-300 leading-relaxed">
+                            배부받은 <strong class="text-white">자신의 역할 카드</strong>와 초기 자본 <strong class="text-[#F5D77F]">10만 포인트의 금액</strong>이 정확히 일치하는지 지금 즉시 확인하십시오.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-white/15 flex justify-between text-xs font-mono text-gray-400">
+                        <span>STATUS : SECRET IDENTITY</span>
+                        <span class="text-[#F5D77F]">VERIFY NOW</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 하단 강조 배너 -->
+            <div class="shimmer-gold-border border border-[#D4AF37] rounded-xl px-6 py-4 max-w-5xl w-full stagger-item mt-2" data-delay="1850">
+                <p class="font-serif-kr text-lg sm:text-2xl font-bold text-white tracking-wide">
+                    “지금 즉시 지급받은 <span class="text-[#F5D77F] underline decoration-[#D4AF37] underline-offset-4">역할 카드</span>와 <span class="text-[#F5D77F] underline decoration-[#D4AF37] underline-offset-4">초기 자본 10만 포인트</span>를 확인하십시오.”
+                </p>
+            </div>
+        </section>
+
+        <!-- [SCENE 3] PART 03. 자본과 3대 게임 배팅 규칙 -->
+        <section id="scene-3" class="scene">
+            <div class="text-center mb-5 md:mb-7 w-full">
+                <div class="text-xs md:text-sm tracking-[0.35em] text-[#D4AF37] font-cinzel mb-1">PART 03 // THE 3 GAMES &amp; DIFFERENTIAL BETTING</div>
+                <h2 class="font-serif-kr text-2xl sm:text-4xl md:text-5xl font-bold text-white tracking-wider">
+                    3대 게임과 차등 배팅 규칙
+                </h2>
+                <div class="gold-divider max-w-xl mx-auto mt-3"></div>
+                <p class="mt-3 text-sm sm:text-base md:text-lg text-[#F5D77F] font-medium stagger-item" data-delay="200">
+                    “세 게임은 각각 <span class="underline decoration-[#D4AF37] underline-offset-4">다른 배팅 금액</span>이 적용되며, 모든 거래는 <span class="underline decoration-[#D4AF37] underline-offset-4">통합 장부</span>에 기록됩니다.”
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full">
+                <!-- GAME 01: 주사위 홀짝 -->
+                <div class="devil-card rounded-xl p-6 stagger-item flex flex-col justify-between" data-delay="500">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="font-cinzel text-xs tracking-widest text-[#D4AF37]">GAME 01</span>
+                            <span class="px-3 py-1 rounded-full bg-emerald-950/80 border border-emerald-500/50 text-emerald-300 text-xs font-bold">
+                                소액 배팅 · 기본 판
+                            </span>
+                        </div>
+                        <div class="w-14 h-14 rounded-lg bg-[#D4AF37]/10 border border-[#D4AF37]/40 flex items-center justify-center mb-4">
+                            <svg class="w-8 h-8 text-[#F5D77F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <rect x="3" y="3" width="18" height="18" rx="3" />
+                                <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor" />
+                                <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor" />
+                                <circle cx="12" cy="12" r="1.2" fill="currentColor" />
+                                <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor" />
+                                <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor" />
+                            </svg>
+                        </div>
+                        <h3 class="font-serif-kr text-2xl md:text-3xl font-bold text-white mb-2">주사위 홀짝</h3>
+                        <p class="text-sm md:text-base text-gray-300 leading-relaxed mb-4">
+                            1부터 6까지의 주사위 눈금이 <strong class="text-white">홀수인지 짝수인지</strong> 예측하는 가장 기본적인 게임.
+                        </p>
+                    </div>
+                    <div class="bg-black/50 rounded-lg p-3.5 border border-white/10 space-y-1.5 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">배팅 금액</span>
+                            <span class="text-[#F5D77F] font-bold">가장 낮은 소액 단위</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">위험도</span>
+                            <span class="text-emerald-400 font-semibold">LOW (안정적 회전)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GAME 02: 동전 던지기 -->
+                <div class="devil-card rounded-xl p-6 stagger-item flex flex-col justify-between" data-delay="1200">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="font-cinzel text-xs tracking-widest text-[#D4AF37]">GAME 02</span>
+                            <span class="px-3 py-1 rounded-full bg-amber-950/80 border border-amber-500/50 text-amber-300 text-xs font-bold">
+                                중간 배팅 · 심리 판
+                            </span>
+                        </div>
+                        <div class="w-14 h-14 rounded-lg bg-[#D4AF37]/10 border border-[#D4AF37]/40 flex items-center justify-center mb-4">
+                            <svg class="w-8 h-8 text-[#F5D77F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <circle cx="12" cy="12" r="9" />
+                                <circle cx="12" cy="12" r="6" stroke-dasharray="2 2" />
+                                <path d="M12 8v8M9.5 10.5h5" />
+                            </svg>
+                        </div>
+                        <h3 class="font-serif-kr text-2xl md:text-3xl font-bold text-white mb-2">동전 던지기</h3>
+                        <p class="text-sm md:text-base text-gray-300 leading-relaxed mb-4">
+                            동전의 <strong class="text-white">앞면과 뒷면</strong> 결과에 자본을 걸며 흐름과 심리를 겨루는 중급 스테이지.
+                        </p>
+                    </div>
+                    <div class="bg-black/50 rounded-lg p-3.5 border border-white/10 space-y-1.5 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">배팅 금액</span>
+                            <span class="text-[#F5D77F] font-bold">중간 단위 배팅 적용</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">위험도</span>
+                            <span class="text-amber-400 font-semibold">MEDIUM (자본 변동 확대)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- GAME 03: 원판 돌리기 -->
+                <div class="devil-card crimson-card rounded-xl p-6 stagger-item flex flex-col justify-between" data-delay="1900">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="font-cinzel text-xs tracking-widest text-[#FF6B6B]">GAME 03</span>
+                            <span class="px-3 py-1 rounded-full bg-red-950/90 border border-red-500/60 text-red-300 text-xs font-bold">
+                                고액 배팅 · 고배당 판
+                            </span>
+                        </div>
+                        <div class="w-14 h-14 rounded-lg bg-[#D92B2B]/15 border border-[#D92B2B]/50 flex items-center justify-center mb-4">
+                            <svg class="w-8 h-8 text-[#FF6B6B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <circle cx="12" cy="12" r="9" />
+                                <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4" />
+                                <circle cx="12" cy="12" r="2.5" fill="currentColor" />
+                            </svg>
+                        </div>
+                        <h3 class="font-serif-kr text-2xl md:text-3xl font-bold text-white mb-2">원판 돌리기</h3>
+                        <p class="text-sm md:text-base text-gray-300 leading-relaxed mb-4">
+                            회전하는 원판의 칸에 거액을 걸어 <strong class="text-[#FF8080]">일확천금의 고배당</strong>을 노리는 승부처.
+                        </p>
+                    </div>
+                    <div class="bg-black/50 rounded-lg p-3.5 border border-red-500/20 space-y-1.5 text-sm">
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">배팅 금액</span>
+                            <span class="text-[#FF8080] font-bold">가장 높은 고액 배팅 단위</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-400">위험도</span>
+                            <span class="text-red-400 font-semibold">HIGH (파산 및 역전 가능)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- [SCENE 4] PART 04. 보이지 않는 규칙 (기댓값 & 대부업자 경고) -->
+        <section id="scene-4" class="scene text-center">
+            <div class="text-xs md:text-sm tracking-[0.35em] text-[#FF5E5E] font-cinzel mb-2">
+                PART 04 // HIDDEN MATHEMATICAL LAW
+            </div>
+            <h2 class="font-serif-kr text-3xl sm:text-4xl md:text-5xl font-bold text-white tracking-wider mb-6">
+                보이지 않는 규칙과 대가
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-5xl text-left mb-8">
+                <!-- 경고 카드 1: 파산과 대출 -->
+                <div class="devil-card crimson-card rounded-xl p-6 stagger-item" data-delay="300">
+                    <div class="text-xs font-mono text-[#FF6B6B] tracking-widest mb-2">RULE WARNING 01 // DEBT</div>
+                    <h3 class="font-serif-kr text-2xl font-bold text-white mb-3">10만 포인트 소진과 대부업자의 유혹</h3>
+                    <p class="text-gray-300 text-base leading-relaxed">
+                        초기 자본 10만 포인트를 모두 잃더라도 게임은 끝나지 않습니다. <span class="text-[#FF8080] font-semibold">대부업자</span>를 통해 자금을 빌려 재도전할 수 있습니다. 단, 불어나는 이자는 당신의 모든 수익을 집어삼킬 것입니다.
+                    </p>
+                </div>
+
+                <!-- 경고 카드 2: 수학적 기댓값 -->
+                <div class="devil-card rounded-xl p-6 stagger-item" data-delay="900">
+                    <div class="text-xs font-mono text-[#D4AF37] tracking-widest mb-2">RULE WARNING 02 // EXPECTED VALUE</div>
+                    <h3 class="font-serif-kr text-2xl font-bold text-white mb-3">설계된 확률의 비대칭</h3>
+                    <p class="text-gray-300 text-base leading-relaxed">
+                        주사위, 동전, 원판. 세 게임의 규칙 속에는 플레이어가 눈치채지 못한 <span class="text-[#F5D77F] font-semibold">수학적 기댓값</span>이 숨겨져 있습니다. 판이 거듭될수록 자본은 결국 한 곳으로 향합니다.
+                    </p>
+                </div>
+            </div>
+
+            <!-- 중앙 묵직한 명언 및 수식 복선 -->
+            <div class="devil-card border-[#D4AF37] px-8 py-6 rounded-xl max-w-4xl w-full stagger-item" data-delay="1600">
+                <div class="font-cinzel text-lg md:text-2xl tracking-[0.25em] text-[#FF5E5E] font-bold mb-2">
+                    E(X) &lt; 0 &nbsp;·&nbsp; THE HOUSE NEVER LOSES
+                </div>
+                <p class="font-serif-kr text-xl sm:text-2xl md:text-3xl font-bold text-white leading-snug">
+                    “당신이 돈을 따는 순간조차, 이 판은 이미 설계되어 있습니다.”
+                </p>
+            </div>
+        </section>
+
+        <!-- [SCENE 5] 최종 카운트다운 & 게임 시작 선언 -->
+        <section id="scene-5" class="scene text-center">
+            <div class="text-xs md:text-base tracking-[0.4em] text-[#D4AF37] font-cinzel mb-4 stagger-item" data-delay="100">
+                FINAL CHECK // IDENTITY &amp; CAPITAL
+            </div>
+            <h2 class="font-serif-kr text-2xl sm:text-4xl md:text-5xl font-bold text-white tracking-wider mb-6 stagger-item" data-delay="300">
+                역할 카드와 10만 포인트를 다시 한번 확인하십시오.
+            </h2>
+
+            <!-- 카운트다운 디스플레이 -->
+            <div id="countdown-display" class="my-4 h-36 flex items-center justify-center">
+                <span class="font-cinzel text-7xl sm:text-8xl md:text-9xl font-black gold-text-glow tracking-widest">
+                    READY
+                </span>
+            </div>
+
+            <div class="gold-divider max-w-xl my-4"></div>
+
+            <p class="font-serif-kr text-xl sm:text-2xl md:text-3xl text-[#F5D77F] tracking-[0.18em] mt-3 stagger-item" data-delay="800">
+                혜수스 플랜, 첫 번째 라운드를 시작합니다.
+            </p>
+        </section>
+
+    </main>
+
+    <!-- 하단 성우 자막 바 -->
+    <div class="subtitle-container">
+        <div id="subtitle-text" class="subtitle-box opacity-0">
+            브리핑을 준비 중입니다...
+        </div>
+    </div>
+
+    <!-- 하단 플레이어 컨트롤 바 -->
+    <footer id="control-bar" class="control-bar">
+        <!-- 프로그레스 바 -->
+        <div id="progress-container" class="w-full h-1.5 bg-white/15 rounded-full overflow-hidden mb-3 cursor-pointer">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-[#D4AF37] via-[#F5D77F] to-[#D92B2B] w-0 transition-all duration-150"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+            <!-- 좌측 재생/장면 이동 버튼 -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <button id="btn-play-pause" class="px-3.5 py-1.5 rounded bg-[#D4AF37] text-black font-bold hover:bg-[#F5D77F] transition">
+                    ❚❚ 일시정지
+                </button>
+                <button id="btn-prev" class="px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 text-gray-200 transition" title="이전 장면 (←)">
+                    ◀ 이전
+                </button>
+                <button id="btn-next" class="px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 text-gray-200 transition" title="다음 장면 (→)">
+                    다음 ▶
+                </button>
+                <button id="btn-restart" class="px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 text-gray-300 transition">
+                    ↺ 처음부터
+                </button>
+            </div>
+
+            <!-- 중앙 장면 빠른 점프 탭 -->
+            <div class="hidden xl:flex items-center gap-1.5 text-xs">
+                <button class="scene-jump-btn px-2 py-1 rounded border border-white/15 hover:border-[#D4AF37] text-gray-300" data-scene="0">0. 타이틀</button>
+                <button class="scene-jump-btn px-2 py-1 rounded border border-white/15 hover:border-[#D4AF37] text-gray-300" data-scene="1">1. 5가지 역할</button>
+                <button class="scene-jump-btn px-2 py-1 rounded border border-white/15 hover:border-[#D4AF37] text-gray-300" data-scene="2">2. 10만 포인트 확인</button>
+                <button class="scene-jump-btn px-2 py-1 rounded border border-white/15 hover:border-[#D4AF37] text-gray-300" data-scene="3">3. 3대 게임 규칙</button>
+                <button class="scene-jump-btn px-2 py-1 rounded border border-white/15 hover:border-[#D4AF37] text-gray-300" data-scene="4">4. 보이지 않는 규칙</button>
+                <button class="scene-jump-btn px-2 py-1 rounded border border-white/15 hover:border-[#D4AF37] text-gray-300" data-scene="5">5. 게임 시작</button>
+            </div>
+
+            <!-- 우측 오디오 / 성우 보이스 / 전체화면 제어 -->
+            <div class="flex items-center gap-2 sm:gap-2.5">
+                <button id="btn-voice-mode" class="px-3 py-1.5 rounded bg-[#D4AF37]/20 border border-[#D4AF37]/60 text-[#F5D77F] hover:bg-[#D4AF37]/30 transition" title="데블스 플랜 성우 보이스 모드 전환">
+                    🎙️ 데블스 플랜 성우 (AI)
+                </button>
+                <button id="btn-sfx-toggle" class="px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 text-gray-200 transition">
+                    🔊 효과음 ON
+                </button>
+                <button id="btn-fullscreen" class="px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 text-gray-200 transition">
+                    ⛶ 전체화면
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. 장면 타임라인 & 데블스 플랜 성우 내레이션 대본 데이터
+         * ============================================================================
+         */
+        const SCENES_DATA = [
+            {
+                id: 'scene-0',
+                duration: 8500, // 8.5초
+                isCrimson: false,
+                subtitles: [
+                    { at: 400, text: "설계된 확률의 게임..." },
+                    { at: 3200, text: "지금부터, 혜수스 플랜의 첫 번째 시뮬레이션을 시작합니다." }
+                ],
+                ttsPrompt: "낮고 묵직하며 서늘하고 권위 있는 톤의 남성 성우 목소리로, 또박또박 냉철하게 말하듯 읽어주세요: 설계된 확률의 게임. 지금부터, 혜수스 플랜의 첫 번째 시뮬레이션을 시작합니다.",
+                plainText: "설계된 확률의 게임. 지금부터, 혜수스 플랜의 첫 번째 시뮬레이션을 시작합니다."
+            },
+            {
+                id: 'scene-1',
+                duration: 15500, // 15.5초
+                isCrimson: false,
+                subtitles: [
+                    { at: 200, text: "이 공간에는 다섯 가지 역할이 존재합니다." },
+                    { at: 3500, text: "판을 설계하는 하우스 주인 1명, 게임을 진행하는 딜러 3명." },
+                    { at: 7800, text: "파산자에게 자금을 빌려주는 대부업자 2명, 승리를 과시하며 배팅을 유도하는 유인책 4명." },
+                    { at: 12000, text: "그리고 나머지 인원은 모두 일반 플레이어입니다." }
+                ],
+                ttsPrompt: "차갑고 긴장감 넘치는 서바이벌 게임 마스터 남성 성우의 중저음 목소리로 읽어주세요: 이 공간에는 다섯 가지 역할이 존재합니다. 판을 설계하는 하우스 주인 1명, 게임을 진행하는 딜러 3명, 파산자에게 자금을 빌려주는 대부업자 2명, 승리를 과시하며 배팅을 유도하는 유인책 및 플레이어 4명, 그리고 나머지 인원은 모두 일반 플레이어입니다.",
+                plainText: "이 공간에는 다섯 가지 역할이 존재합니다. 판을 설계하는 하우스 주인 1명, 게임을 진행하는 딜러 3명, 파산자에게 자금을 빌려주는 대부업자 2명, 승리를 과시하며 배팅을 유도하는 유인책 및 플레이어 4명, 그리고 나머지 인원은 모두 일반 플레이어입니다."
+            },
+            {
+                id: 'scene-2',
+                duration: 14500, // 14.5초 (초기 자본 10만 포인트 & 역할카드·금액 확인 장면)
+                isCrimson: false,
+                subtitles: [
+                    { at: 200, text: "게임 시작 전, 하우스 주인을 제외한 모든 참가자에게" },
+                    { at: 3800, text: "초기 자본 각 10만 포인트가 지급됩니다." },
+                    { at: 7600, text: "지금 즉시 지급받은 역할 카드와 초기 자본 10만 포인트를 확인하십시오." }
+                ],
+                ttsPrompt: "낮고 단호하며 무게감 있는 남성 성우 톤으로 규칙을 공지하듯 읽어주세요: 게임 시작 전, 하우스 주인을 제외한 모든 참가자에게 초기 자본 각 10만 포인트가 지급됩니다. 지금 즉시 지급받은 역할 카드와 초기 자본 10만 포인트를 확인하십시오.",
+                plainText: "게임 시작 전, 하우스 주인을 제외한 모든 참가자에게 초기 자본 각 10만 포인트가 지급됩니다. 지금 즉시 지급받은 역할 카드와 초기 자본 10만 포인트를 확인하십시오."
+            },
+            {
+                id: 'scene-3',
+                duration: 16500, // 16.5초
+                isCrimson: false,
+                subtitles: [
+                    { at: 200, text: "모든 플레이어는 10만 포인트를 가지고 세 가지 게임에 참여합니다." },
+                    { at: 4200, text: "소액 배팅의 주사위 홀짝, 중간 단위의 동전 던지기, 그리고 고액 배팅이 걸린 원판 돌리기." },
+                    { at: 9500, text: "세 게임은 각각 다른 배팅 금액이 적용되며, 모든 거래는 통합 장부에 기록됩니다." }
+                ],
+                ttsPrompt: "냉정하고 명료한 서바이벌 게임 안내 성우의 굵은 중저음으로 읽어주세요: 모든 플레이어는 10만 포인트를 가지고 세 가지 게임에 참여합니다. 소액 배팅의 주사위 홀짝, 중간 단위의 동전 던지기, 그리고 고액 배팅이 걸린 원판 돌리기. 세 게임은 각각 다른 배팅 금액이 적용되며, 모든 거래는 통합 장부에 기록됩니다.",
+                plainText: "모든 플레이어는 10만 포인트를 가지고 세 가지 게임에 참여합니다. 소액 배팅의 주사위 홀짝, 중간 단위의 동전 던지기, 그리고 고액 배팅이 걸린 원판 돌리기. 세 게임은 각각 다른 배팅 금액이 적용되며, 모든 거래는 통합 장부에 기록됩니다."
+            },
+            {
+                id: 'scene-4',
+                duration: 14000, // 14.0초
+                isCrimson: true,
+                subtitles: [
+                    { at: 200, text: "10만 포인트를 모두 잃으면 대부업자에게 돈을 빌려 게임을 이어갈 수 있습니다." },
+                    { at: 5000, text: "하지만 명심하십시오. 모든 게임의 기댓값은 이미 설계되어 있습니다." },
+                    { at: 9500, text: "당신이 돈을 따는 순간조차, 이 판은 이미 설계되어 있습니다." }
+                ],
+                ttsPrompt: "서늘하고 압도적인 카리스마를 지닌 남성 성우의 낮은 저음으로, 마지막 문장을 특히 무게감 있게 읽어주세요: 10만 포인트를 모두 잃으면 대부업자에게 돈을 빌려 게임을 이어갈 수 있습니다. 하지만 명심하십시오. 모든 게임의 기댓값은 이미 설계되어 있습니다. 당신이 돈을 따는 순간조차, 이 판은 이미 설계되어 있습니다.",
+                plainText: "10만 포인트를 모두 잃으면 대부업자에게 돈을 빌려 게임을 이어갈 수 있습니다. 하지만 명심하십시오. 모든 게임의 기댓값은 이미 설계되어 있습니다. 당신이 돈을 따는 순간조차, 이 판은 이미 설계되어 있습니다."
+            },
+            {
+                id: 'scene-5',
+                duration: 9000, // 9.0초
+                isCrimson: false,
+                subtitles: [
+                    { at: 200, text: "역할 카드와 10만 포인트를 다시 한번 확인하십시오." },
+                    { at: 3800, text: "혜수스 플랜, 첫 번째 라운드를 시작합니다." }
+                ],
+                ttsPrompt: "긴장감이 최고조에 달한 순간, 낮고 단단한 남성 성우의 목소리로 선언하듯 읽어주세요: 역할 카드와 10만 포인트를 다시 한번 확인하십시오. 혜수스 플랜, 첫 번째 라운드를 시작합니다.",
+                plainText: "역할 카드와 10만 포인트를 다시 한번 확인하십시오. 혜수스 플랜, 첫 번째 라운드를 시작합니다."
+            }
+        ];
+
+        const TOTAL_DURATION = SCENES_DATA.reduce((acc, s) => acc + s.duration, 0);
+
+        /**
+         * ============================================================================
+         * 2. Web Audio API 시네마틱 사운드 엔진 (외부 파일 없이 실시간 합성)
+         * ============================================================================
+         */
+        class CinematicSoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.enabled = true;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            playBraam(isCrimson = false) {
+                if (!this.enabled || !this.ctx) return;
+                const now = this.ctx.currentTime;
+
+                const osc1 = this.ctx.createOscillator();
+                const osc2 = this.ctx.createOscillator();
+                const filter = this.ctx.createBiquadFilter();
+                const gain = this.ctx.createGain();
+
+                osc1.type = 'sawtooth';
+                osc2.type = 'triangle';
+
+                const baseFreq = isCrimson ? 46 : 55;
+                osc1.frequency.setValueAtTime(baseFreq * 1.4, now);
+                osc1.frequency.exponentialRampToValueAtTime(baseFreq * 0.75, now + 2.2);
+
+                osc2.frequency.setValueAtTime(baseFreq * 0.5, now);
+                osc2.frequency.exponentialRampToValueAtTime(baseFreq * 0.4, now + 2.2);
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(520, now);
+                filter.frequency.exponentialRampToValueAtTime(90, now + 2.2);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.32, now + 0.08);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 2.4);
+
+                osc1.connect(filter);
+                osc2.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc1.start(now);
+                osc2.start(now);
+                osc1.stop(now + 2.5);
+                osc2.stop(now + 2.5);
+            }
+
+            playTick(accent = false) {
+                if (!this.enabled || !this.ctx) return;
+                const now = this.ctx.currentTime;
+
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(accent ? 1400 : 980, now);
+                osc.frequency.exponentialRampToValueAtTime(220, now + 0.035);
+
+                gain.gain.setValueAtTime(accent ? 0.13 : 0.065, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.045);
+            }
+
+            playChime() {
+                if (!this.enabled || !this.ctx) return;
+                const now = this.ctx.currentTime;
+
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880, now);
+                osc.frequency.exponentialRampToValueAtTime(1320, now + 0.45);
+
+                gain.gain.setValueAtTime(0.001, now);
+                gain.gain.linearRampToValueAtTime(0.055, now + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.6);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                osc.start(now);
+                osc.stop(now + 0.65);
+            }
+        }
+
+        const soundEngine = new CinematicSoundEngine();
+
+        /**
+         * ============================================================================
+         * 3. 데블스 플랜 성우 보이스 엔진 (Gemini TTS 중저음 'Charon'/'Orus' + 브라우저 백업)
+         * ============================================================================
+         */
+        class DevilsPlanVoiceEngine {
+            constructor() {
+                // mode: 'ai' (Gemini 2.5 Flash TTS Charon 보이스 + 실패 시 중저음 브라우저 TTS 자동 전환)
+                //       'browser' (브라우저 내장 중저음 TTS 강제 사용)
+                //       'mute' (음소거)
+                this.mode = 'ai';
+                this.audioCache = new Map(); // sceneIndex -> audioUrl
+                this.currentAudio = null;
+                this.browserVoice = null;
+                this.requestToken = 0;
+                this.initBrowserVoices();
+            }
+
+            initBrowserVoices() {
+                if (!('speechSynthesis' in window)) return;
+                const loadVoices = () => {
+                    const voices = window.speechSynthesis.getVoices();
+                    // 한국어 남성/중저음 음성 우선 탐색
+                    this.browserVoice = voices.find(v =>
+                        v.lang.includes('ko') &&
+                        (v.name.includes('InJoon') || v.name.includes('Hyunsu') || v.name.includes('Male') || v.name.includes('남성'))
+                    ) || voices.find(v => v.lang.includes('ko')) || null;
+                };
+                loadVoices();
+                window.speechSynthesis.onvoiceschanged = loadVoices;
+            }
+
+            // Raw signed PCM16 데이터를 WAV Blob으로 변환
+            pcmToWav(pcm16Array, sampleRate) {
+                const numChannels = 1;
+                const byteRate = sampleRate * numChannels * 2;
+                const blockAlign = numChannels * 2;
+                const dataSize = pcm16Array.length * 2;
+                const buffer = new ArrayBuffer(44 + dataSize);
+                const view = new DataView(buffer);
+
+                const writeString = (offset, str) => {
+                    for (let i = 0; i < str.length; i++) {
+                        view.setUint8(offset + i, str.charCodeAt(i));
+                    }
+                };
+
+                writeString(0, 'RIFF');
+                view.setUint32(4, 36 + dataSize, true);
+                writeString(8, 'WAVE');
+                writeString(12, 'fmt ');
+                view.setUint32(16, 16, true);
+                view.setUint16(20, 1, true); // PCM
+                view.setUint16(22, numChannels, true);
+                view.setUint32(24, sampleRate, true);
+                view.setUint32(28, byteRate, true);
+                view.setUint16(32, blockAlign, true);
+                view.setUint16(34, 16, true);
+                writeString(36, 'data');
+                view.setUint32(40, dataSize, true);
+
+                let offset = 44;
+                for (let i = 0; i < pcm16Array.length; i++, offset += 2) {
+                    view.setInt16(offset, pcm16Array[i], true);
+                }
+
+                return new Blob([buffer], { type: 'audio/wav' });
+            }
+
+            base64ToArrayBuffer(base64) {
+                const binaryString = atob(base64);
+                const len = binaryString.length;
+                const bytes = new Uint8Array(len);
+                for (let i = 0; i < len; i++) {
+                    bytes[i] = binaryString.charCodeAt(i);
+                }
+                return bytes.buffer;
+            }
+
+            async fetchGeminiVoice(sceneIndex) {
+                if (this.audioCache.has(sceneIndex)) {
+                    return this.audioCache.get(sceneIndex);
+                }
+
+                const scene = SCENES_DATA[sceneIndex];
+                const apiKey = "";
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+                const payload = {
+                    contents: [{
+                        parts: [{ text: scene.ttsPrompt }]
+                    }],
+                    generationConfig: {
+                        responseModalities: ["AUDIO"],
+                        speechConfig: {
+                            voiceConfig: {
+                                // 'Charon' 또는 'Orus': 깊고 권위 있으며 서늘한 데블스 플랜 성우 톤에 최적화된 보이스
+                                prebuiltVoiceConfig: { voiceName: "Charon" }
+                            }
+                        }
+                    },
+                    model: "gemini-2.5-flash-preview-tts"
+                };
+
+                const maxRetries = 3;
+                for (let attempt = 0; attempt < maxRetries; attempt++) {
+                    try {
+                        const response = await fetch(apiUrl, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+
+                        if (!response.ok) throw new Error('TTS API response error');
+
+                        const result = await response.json();
+                        const part = result?.candidates?.[0]?.content?.parts?.[0];
+                        const audioData = part?.inlineData?.data;
+                        const mimeType = part?.inlineData?.mimeType;
+
+                        if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                            const rateMatch = mimeType.match(/rate=(\d+)/);
+                            const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+                            const pcmBuffer = this.base64ToArrayBuffer(audioData);
+                            const pcm16 = new Int16Array(pcmBuffer);
+                            const wavBlob = this.pcmToWav(pcm16, sampleRate);
+                            const audioUrl = URL.createObjectURL(wavBlob);
+                            this.audioCache.set(sceneIndex, audioUrl);
+                            return audioUrl;
+                        }
+                    } catch (err) {
+                        if (attempt < maxRetries - 1) {
+                            await new Promise(r => setTimeout(r, Math.pow(2, attempt) * 1000));
+                        }
+                    }
+                }
+                return null;
+            }
+
+            // 다음 장면 음성을 미리 백그라운드에서 생성해 끊김 없는 전환 보장
+            preloadScene(sceneIndex) {
+                if (this.mode === 'ai' && sceneIndex < SCENES_DATA.length && !this.audioCache.has(sceneIndex)) {
+                    this.fetchGeminiVoice(sceneIndex).catch(() => {});
+                }
+            }
+
+            speakBrowserDeepVoice(text) {
+                if (!('speechSynthesis' in window)) return;
+                window.speechSynthesis.cancel();
+                const utter = new SpeechSynthesisUtterance(text);
+                if (this.browserVoice) utter.voice = this.browserVoice;
+                utter.lang = 'ko-KR';
+                // 데블스 플랜 성우 특유의 낮고 묵직한 피치와 절제된 속도 설정
+                utter.pitch = 0.72;
+                utter.rate = 0.92;
+                utter.volume = 1.0;
+                window.speechSynthesis.speak(utter);
+            }
+
+            async playSceneNarration(sceneIndex) {
+                this.stop();
+                if (this.mode === 'mute') return;
+
+                const token = ++this.requestToken;
+                const scene = SCENES_DATA[sceneIndex];
+
+                // 다음 장면 미리 프리로딩
+                this.preloadScene(sceneIndex + 1);
+
+                if (this.mode === 'ai') {
+                    const hudStatus = document.getElementById('hud-voice-status');
+                    if (hudStatus) hudStatus.textContent = 'VOICE : LOADING AI...';
+
+                    const audioUrl = await this.fetchGeminiVoice(sceneIndex);
+                    if (token !== this.requestToken || !isPlaying) return;
+
+                    if (audioUrl) {
+                        if (hudStatus) hudStatus.textContent = 'VOICE : DEVIL\'S PLAN AI';
+                        const audio = new Audio(audioUrl);
+                        audio.playbackRate = 0.96; // 미세하게 낮춰 더욱 중후하고 무게감 있는 성우 질감 연출
+                        this.currentAudio = audio;
+                        audio.play().catch(() => {
+                            this.speakBrowserDeepVoice(scene.plainText);
+                        });
+                        return;
+                    } else {
+                        if (hudStatus) hudStatus.textContent = 'VOICE : DEEP TTS';
+                    }
+                }
+
+                // AI 음성 호출 불가 환경이거나 브라우저 TTS 모드일 때 중저음 음성 재생
+                this.speakBrowserDeepVoice(scene.plainText);
+            }
+
+            pause() {
+                if (this.currentAudio && !this.currentAudio.paused) {
+                    this.currentAudio.pause();
+                }
+                if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+                    window.speechSynthesis.pause();
+                }
+            }
+
+            resume() {
+                if (this.currentAudio && this.currentAudio.paused) {
+                    this.currentAudio.play().catch(() => {});
+                }
+                if ('speechSynthesis' in window && window.speechSynthesis.paused) {
+                    window.speechSynthesis.resume();
+                }
+            }
+
+            stop() {
+                this.requestToken++;
+                if (this.currentAudio) {
+                    this.currentAudio.pause();
+                    this.currentAudio.currentTime = 0;
+                    this.currentAudio = null;
+                }
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+            }
+        }
+
+        const narrator = new DevilsPlanVoiceEngine();
+
+        /**
+         * ============================================================================
+         * 4. HTML5 Canvas 3D 와이어프레임 & 기하학 비주얼 애니메이션
+         * ============================================================================
+         */
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let width, height;
+        let currentThemeCrimson = false;
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // 정팔면체(Octahedron) & 정십이면체 느낌의 3D 와이어프레임 정점 생성
+        const vertices = [
+            [0, -1.35, 0], [0, 1.35, 0],
+            [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1],
+            [0.7, 0.7, 0.7], [-0.7, 0.7, 0.7], [0.7, -0.7, 0.7], [-0.7, -0.7, 0.7],
+            [0.7, 0.7, -0.7], [-0.7, 0.7, -0.7], [0.7, -0.7, -0.7], [-0.7, -0.7, -0.7]
+        ];
+
+        const edges = [
+            [0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],
+            [2,4],[4,3],[3,5],[5,2],
+            [6,7],[7,11],[11,10],[10,6],
+            [8,9],[9,13],[13,12],[12,8],
+            [6,8],[7,9],[10,12],[11,13],
+            [0,6],[0,7],[0,10],[0,11],[1,8],[1,9],[1,12],[1,13]
+        ];
+
+        // 부유하는 금빛 입자
+        const particles = Array.from({ length: 55 }, () => ({
+            x: Math.random() * 2000,
+            y: Math.random() * 1200,
+            size: Math.random() * 2 + 0.5,
+            speedY: -(Math.random() * 0.35 + 0.1),
+            alpha: Math.random() * 0.6 + 0.15
+        }));
+
+        let angleX = 0;
+        let angleY = 0;
+
+        function drawBackground(timestamp) {
+            ctx.clearRect(0, 0, width, height);
+
+            const cx = width / 2;
+            const cy = height / 2;
+            const baseScale = Math.min(width, height) * 0.28;
+
+            const primaryColor = currentThemeCrimson ? 'rgba(217, 43, 43,' : 'rgba(212, 175, 55,';
+
+            // 1. 미세한 정밀 그리드 배경
+            ctx.strokeStyle = primaryColor + '0.045)';
+            ctx.lineWidth = 1;
+            const gridSize = 64;
+            for (let x = (cx % gridSize); x < width; x += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+            for (let y = (cy % gridSize); y < height; y += gridSize) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+
+            // 2. 회전하는 외곽 시계 눈금 링 (데블스 플랜 시그니처)
+            const ringRadius = Math.min(width, height) * 0.41;
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(timestamp * 0.00008);
+            ctx.strokeStyle = primaryColor + '0.16)';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.arc(0, 0, ringRadius, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // 60개 눈금
+            for (let i = 0; i < 60; i++) {
+                const theta = (i / 60) * Math.PI * 2;
+                const inner = i % 5 === 0 ? ringRadius - 14 : ringRadius - 6;
+                ctx.beginPath();
+                ctx.moveTo(Math.cos(theta) * inner, Math.sin(theta) * inner);
+                ctx.lineTo(Math.cos(theta) * ringRadius, Math.sin(theta) * ringRadius);
+                ctx.strokeStyle = i % 5 === 0 ? primaryColor + '0.35)' : primaryColor + '0.14)';
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // 3. 3D 와이어프레임 다면체 렌더링
+            angleY += 0.0045;
+            angleX = Math.sin(timestamp * 0.0005) * 0.35;
+
+            const projected = vertices.map(([x, y, z]) => {
+                // Y축 회전
+                const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
+                const x1 = x * cosY - z * sinY;
+                const z1 = z * cosY + x * sinY;
+
+                // X축 회전
+                const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
+                const y2 = y * cosX - z1 * sinX;
+                const z2 = z1 * cosX + y * sinX;
+
+                const perspective = 3.2 / (3.2 + z2);
+                return {
+                    px: cx + x1 * baseScale * perspective,
+                    py: cy + y2 * baseScale * perspective
+                };
+            });
+
+            ctx.strokeStyle = primaryColor + '0.16)';
+            ctx.lineWidth = 1.1;
+            edges.forEach(([i, j]) => {
+                ctx.beginPath();
+                ctx.moveTo(projected[i].px, projected[i].py);
+                ctx.lineTo(projected[j].px, projected[j].py);
+                ctx.stroke();
+            });
+
+            // 꼭짓점 노드 빛남
+            projected.forEach(p => {
+                ctx.fillStyle = primaryColor + '0.45)';
+                ctx.beginPath();
+                ctx.arc(p.px, p.py, 2.2, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // 4. 부유하는 미세 파티클
+            particles.forEach(pt => {
+                pt.y += pt.speedY;
+                if (pt.y < 0) {
+                    pt.y = height;
+                    pt.x = Math.random() * width;
+                }
+                ctx.fillStyle = primaryColor + pt.alpha + ')';
+                ctx.beginPath();
+                ctx.arc(pt.x % width, pt.y, pt.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            requestAnimationFrame(drawBackground);
+        }
+        requestAnimationFrame(drawBackground);
+
+        /**
+         * ============================================================================
+         * 5. 타임라인 시퀀서 및 UI 제어 로직
+         * ============================================================================
+         */
+        let isPlaying = false;
+        let currentSceneIdx = 0;
+        let sceneElapsed = 0;
+        let lastFrameTime = null;
+        let lastTickSecond = -1;
+        let activeTimers = [];
+
+        const sceneElements = SCENES_DATA.map(s => document.getElementById(s.id));
+        const subtitleBox = document.getElementById('subtitle-text');
+        const progressBar = document.getElementById('progress-bar');
+        const hudSceneIndicator = document.getElementById('hud-scene-indicator');
+        const hudTimer = document.getElementById('hud-timer');
+        const btnPlayPause = document.getElementById('btn-play-pause');
+
+        function clearSceneTimers() {
+            activeTimers.forEach(t => clearTimeout(t));
+            activeTimers = [];
+        }
+
+        function formatTime(ms) {
+            const totalSec = Math.floor(ms / 1000);
+            const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+            const s = String(totalSec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        // 특정 장면 활성화
+        function activateScene(index, playAudio = true) {
+            if (index < 0) index = 0;
+            if (index >= SCENES_DATA.length) {
+                // 영상 종료 상태
+                isPlaying = false;
+                btnPlayPause.textContent = '▶ 다시 재생';
+                narrator.stop();
+                return;
+            }
+
+            clearSceneTimers();
+            currentSceneIdx = index;
+            sceneElapsed = 0;
+            lastTickSecond = -1;
+
+            const sceneData = SCENES_DATA[index];
+            currentThemeCrimson = sceneData.isCrimson;
+
+            // HUD 업데이트
+            hudSceneIndicator.textContent = `SCENE 0${index + 1} / 0${SCENES_DATA.length}`;
+            document.querySelectorAll('.scene-jump-btn').forEach((btn, idx) => {
+                if (idx === index) {
+                    btn.classList.add('border-[#D4AF37]', 'text-[#F5D77F]', 'bg-[#D4AF37]/15');
+                } else {
+                    btn.classList.remove('border-[#D4AF37]', 'text-[#F5D77F]', 'bg-[#D4AF37]/15');
+                }
+            });
+
+            // 모든 장면 숨기고 현재 장면만 표시
+            sceneElements.forEach((el, idx) => {
+                if (idx === index) {
+                    el.classList.add('active');
+                    const items = el.querySelectorAll('.stagger-item');
+                    items.forEach(item => {
+                        item.classList.remove('revealed');
+                        const delay = parseInt(item.getAttribute('data-delay') || '200', 10);
+                        const timer = setTimeout(() => {
+                            item.classList.add('revealed');
+                            if (isPlaying) soundEngine.playChime();
+                        }, delay);
+                        activeTimers.push(timer);
+                    });
+                } else {
+                    el.classList.remove('active');
+                }
+            });
+
+            // 자막 스케줄링
+            subtitleBox.style.opacity = '0';
+            sceneData.subtitles.forEach(sub => {
+                const subTimer = setTimeout(() => {
+                    subtitleBox.textContent = sub.text;
+                    subtitleBox.style.opacity = '1';
+                }, sub.at);
+                activeTimers.push(subTimer);
+            });
+
+            // 마지막 장면(SCENE 5) 카운트다운 연출
+            if (index === SCENES_DATA.length - 1) {
+                runFinalCountdown();
+            }
+
+            // 사운드 타격음 및 데블스 플랜 성우 내레이션 실행
+            if (playAudio && isPlaying) {
+                soundEngine.playBraam(sceneData.isCrimson);
+                narrator.playSceneNarration(index);
+            }
+        }
+
+        function runFinalCountdown() {
+            const cdEl = document.getElementById('countdown-display');
+            const steps = [
+                { at: 2000, label: '3', color: 'gold-text-glow' },
+                { at: 3500, label: '2', color: 'gold-text-glow' },
+                { at: 5000, label: '1', color: 'crimson-text-glow' },
+                { at: 6500, label: 'GAME START', color: 'gold-text-glow' }
+            ];
+
+            cdEl.innerHTML = `<span class="font-cinzel text-6xl sm:text-7xl md:text-8xl font-black gold-text-glow tracking-widest">READY</span>`;
+
+            steps.forEach((step) => {
+                const t = setTimeout(() => {
+                    const sizeClass = step.label === 'GAME START'
+                        ? 'text-5xl sm:text-7xl md:text-8xl'
+                        : 'text-7xl sm:text-8xl md:text-9xl';
+                    cdEl.innerHTML = `<span class="countdown-number font-cinzel ${sizeClass} font-black ${step.color} tracking-widest">${step.label}</span>`;
+                    if (isPlaying) {
+                        if (step.label === 'GAME START') {
+                            soundEngine.playBraam(false);
+                        } else {
+                            soundEngine.playTick(true);
+                        }
+                    }
+                }, step.at);
+                activeTimers.push(t);
+            });
+        }
+
+        // 메인 타임라인 루프
+        function updateLoop(now) {
+            if (!lastFrameTime) lastFrameTime = now;
+            const dt = now - lastFrameTime;
+            lastFrameTime = now;
+
+            if (isPlaying) {
+                sceneElapsed += dt;
+                const currentScene = SCENES_DATA[currentSceneIdx];
+
+                // 매초 시계 초침 사운드
+                const currentSec = Math.floor(sceneElapsed / 1000);
+                if (currentSec !== lastTickSecond) {
+                    lastTickSecond = currentSec;
+                    soundEngine.playTick(currentSec % 4 === 0);
+                }
+
+                // 전체 경과 시간 및 프로그레스 바 계산
+                const previousScenesDuration = SCENES_DATA
+                    .slice(0, currentSceneIdx)
+                    .reduce((acc, s) => acc + s.duration, 0);
+                const totalElapsed = Math.min(previousScenesDuration + sceneElapsed, TOTAL_DURATION);
+
+                hudTimer.textContent = formatTime(totalElapsed);
+                progressBar.style.width = `${(totalElapsed / TOTAL_DURATION) * 100}%`;
+
+                // 다음 장면으로 자동 전환
+                if (sceneElapsed >= currentScene.duration) {
+                    if (currentSceneIdx < SCENES_DATA.length - 1) {
+                        activateScene(currentSceneIdx + 1, true);
+                    } else {
+                        isPlaying = false;
+                        btnPlayPause.textContent = '▶ 다시 재생';
+                    }
+                }
+            }
+
+            requestAnimationFrame(updateLoop);
+        }
+        requestAnimationFrame(updateLoop);
+
+        /**
+         * ============================================================================
+         * 6. 사용자 인터랙션 & 단축키 바인딩
+         * ============================================================================
+         */
+        const startOverlay = document.getElementById('start-overlay');
+        const btnLaunch = document.getElementById('btn-launch');
+
+        function startBriefing() {
+            soundEngine.init();
+            startOverlay.classList.add('fade-out');
+            isPlaying = true;
+            btnPlayPause.textContent = '❚❚ 일시정지';
+            activateScene(0, true);
+        }
+
+        btnLaunch.addEventListener('click', startBriefing);
+
+        // 일시정지 / 재생 토글
+        function togglePlayPause() {
+            if (!startOverlay.classList.contains('fade-out')) {
+                startBriefing();
+                return;
+            }
+            soundEngine.init();
+            if (currentSceneIdx === SCENES_DATA.length - 1 && sceneElapsed >= SCENES_DATA[currentSceneIdx].duration) {
+                isPlaying = true;
+                btnPlayPause.textContent = '❚❚ 일시정지';
+                activateScene(0, true);
+                return;
+            }
+
+            isPlaying = !isPlaying;
+            if (isPlaying) {
+                btnPlayPause.textContent = '❚❚ 일시정지';
+                narrator.resume();
+            } else {
+                btnPlayPause.textContent = '▶ 계속 재생';
+                narrator.pause();
+            }
+        }
+
+        btnPlayPause.addEventListener('click', togglePlayPause);
+
+        document.getElementById('btn-prev').addEventListener('click', () => {
+            soundEngine.init();
+            isPlaying = true;
+            btnPlayPause.textContent = '❚❚ 일시정지';
+            activateScene(Math.max(0, currentSceneIdx - 1), true);
+        });
+
+        document.getElementById('btn-next').addEventListener('click', () => {
+            soundEngine.init();
+            isPlaying = true;
+            btnPlayPause.textContent = '❚❚ 일시정지';
+            activateScene(Math.min(SCENES_DATA.length - 1, currentSceneIdx + 1), true);
+        });
+
+        document.getElementById('btn-restart').addEventListener('click', () => {
+            soundEngine.init();
+            isPlaying = true;
+            btnPlayPause.textContent = '❚❚ 일시정지';
+            activateScene(0, true);
+        });
+
+        // 하단 장면 점프 버튼
+        document.querySelectorAll('.scene-jump-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                soundEngine.init();
+                const targetScene = parseInt(btn.getAttribute('data-scene') || '0', 10);
+                isPlaying = true;
+                btnPlayPause.textContent = '❚❚ 일시정지';
+                activateScene(targetScene, true);
+            });
+        });
+
+        // 성우 보이스 모드 순환 (AI 데블스 플랜 성우 -> 브라우저 중저음 TTS -> 음소거)
+        const btnVoiceMode = document.getElementById('btn-voice-mode');
+        const hudVoiceStatus = document.getElementById('hud-voice-status');
+        btnVoiceMode.addEventListener('click', () => {
+            if (narrator.mode === 'ai') {
+                narrator.mode = 'browser';
+                btnVoiceMode.textContent = '🗣️ 중저음 TTS (기본)';
+                if (hudVoiceStatus) hudVoiceStatus.textContent = 'VOICE : DEEP TTS';
+                if (isPlaying) narrator.playSceneNarration(currentSceneIdx);
+            } else if (narrator.mode === 'browser') {
+                narrator.mode = 'mute';
+                btnVoiceMode.textContent = '🔇 내레이션 OFF';
+                btnVoiceMode.classList.remove('text-[#F5D77F]', 'border-[#D4AF37]/60');
+                if (hudVoiceStatus) hudVoiceStatus.textContent = 'VOICE : MUTED';
+                narrator.stop();
+            } else {
+                narrator.mode = 'ai';
+                btnVoiceMode.textContent = '🎙️ 데블스 플랜 성우 (AI)';
+                btnVoiceMode.classList.add('text-[#F5D77F]', 'border-[#D4AF37]/60');
+                if (hudVoiceStatus) hudVoiceStatus.textContent = 'VOICE : DEVIL\'S PLAN AI';
+                if (isPlaying) narrator.playSceneNarration(currentSceneIdx);
+            }
+        });
+
+        // 효과음 ON/OFF
+        const btnSfxToggle = document.getElementById('btn-sfx-toggle');
+        btnSfxToggle.addEventListener('click', () => {
+            soundEngine.enabled = !soundEngine.enabled;
+            btnSfxToggle.textContent = soundEngine.enabled ? '🔊 효과음 ON' : '🔈 효과음 OFF';
+        });
+
+        // 전체화면 전환
+        const btnFullscreen = document.getElementById('btn-fullscreen');
+        btnFullscreen.addEventListener('click', () => {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else {
+                document.exitFullscreen().catch(() => {});
+            }
+        });
+
+        // 키보드 단축키 (Space: 일시정지/재생, Left/Right: 장면 이동)
+        window.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                togglePlayPause();
+            } else if (e.code === 'ArrowRight') {
+                e.preventDefault();
+                soundEngine.init();
+                isPlaying = true;
+                btnPlayPause.textContent = '❚❚ 일시정지';
+                activateScene(Math.min(SCENES_DATA.length - 1, currentSceneIdx + 1), true);
+            } else if (e.code === 'ArrowLeft') {
+                e.preventDefault();
+                soundEngine.init();
+                isPlaying = true;
+                btnPlayPause.textContent = '❚❚ 일시정지';
+                activateScene(Math.max(0, currentSceneIdx - 1), true);
+            }
+        });
+
+        // 마우스 움직임 없을 때 하단 컨트롤 바 자동 숨김 (몰입감 극대화)
+        let hideControlsTimer;
+        const controlBar = document.getElementById('control-bar');
+        window.addEventListener('mousemove', () => {
+            controlBar.classList.remove('hidden-controls');
+            clearTimeout(hideControlsTimer);
+            if (isPlaying) {
+                hideControlsTimer = setTimeout(() => {
+                    controlBar.classList.add('hidden-controls');
+                }, 3200);
+            }
+        });
+    </script>
+</body>
+</html>
