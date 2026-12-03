@@ -1107,11 +1107,11 @@
 
                 if (this.mode === 'deep') {
                     // 낮고 묵직한 남자 성우 톤 + 장면과 박자가 맞는 속도
-                    utter.pitch = 0.68;
-                    utter.rate = 2.0;
+                    utter.pitch = 0.72;
+                    utter.rate = 1.0;
                 } else {
-                    utter.pitch = 0.78;
-                    utter.rate = 2.0;
+                    utter.pitch = 0.85;
+                    utter.rate = 1.15;
                 }
                 utter.volume = 1.0;
 
@@ -1366,6 +1366,7 @@
             });
 
             subtitleBox.style.opacity = '0';
+            narrator.speak(sub.text);
             sceneData.subtitles.forEach(sub => {
                 const subTimer = setTimeout(() => {
                     subtitleBox.textContent = sub.text;
