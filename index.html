@@ -219,6 +219,7 @@
             align-items: center;
             text-align: center;
             padding: 1.5rem;
+            cursor: pointer;
             transition: opacity 0.7s ease, visibility 0.7s ease;
         }
 
@@ -294,7 +295,7 @@
     <div class="vignette-overlay"></div>
     <div class="scanline-overlay"></div>
 
-    <!-- 초기 브리핑 시작 오버레이 (브라우저 오디오/음성 정책 활성화용) -->
+    <!-- 초기 브리핑 시작 오버레이 -->
     <div id="start-overlay">
         <div class="mb-4 text-xs md:text-sm tracking-[0.35em] text-[#D4AF37] uppercase font-cinzel">
             MATHEMATICS &amp; PROBABILITY SIMULATION
@@ -311,7 +312,7 @@
         </button>
 
         <div class="flex flex-wrap justify-center gap-3 text-xs md:text-sm text-gray-400 max-w-2xl">
-            <span class="px-3 py-1 rounded bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#F5D77F]">🎙️ AI 데블스 플랜 성우 중저음 보이스 탑재</span>
+            <span class="px-3 py-1 rounded bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#F5D77F]">🎙️ 윈도우 내장 남자 성우 중저음 보이스</span>
             <span class="px-3 py-1 rounded bg-white/5 border border-white/10">⌨️ 스페이스바: 일시정지 · 방향키(←/→): 장면 이동</span>
             <span class="px-3 py-1 rounded bg-white/5 border border-white/10">🖥️ F11 또는 우측 하단 버튼: 전체화면</span>
         </div>
@@ -326,7 +327,7 @@
             </span>
         </div>
         <div class="flex items-center gap-4 text-xs md:text-sm tracking-widest text-gray-400 font-mono">
-            <span id="hud-voice-status" class="hidden sm:inline text-xs text-[#F5D77F]/80">VOICE : AI NARRATOR</span>
+            <span id="hud-voice-status" class="hidden sm:inline text-xs text-[#F5D77F]/80">VOICE : WIN MALE TTS</span>
             <span id="hud-scene-indicator">SCENE 01 / 06</span>
             <span id="hud-timer" class="text-[#D4AF37]">00:00</span>
         </div>
@@ -452,7 +453,7 @@
             </div>
         </section>
 
-        <!-- [SCENE 2] PART 02. 초기 자본 지급 및 역할 카드·금액 확인 (신규 핵심 장면) -->
+        <!-- [SCENE 2] PART 02. 초기 자본 지급 및 역할 카드·금액 확인 -->
         <section id="scene-2" class="scene text-center">
             <div class="text-xs md:text-sm tracking-[0.35em] text-[#D4AF37] font-cinzel mb-1">
                 PART 02 // INITIAL CAPITAL &amp; VERIFICATION
@@ -756,8 +757,8 @@
 
             <!-- 우측 오디오 / 성우 보이스 / 전체화면 제어 -->
             <div class="flex items-center gap-2 sm:gap-2.5">
-                <button id="btn-voice-mode" class="px-3 py-1.5 rounded bg-[#D4AF37]/20 border border-[#D4AF37]/60 text-[#F5D77F] hover:bg-[#D4AF37]/30 transition" title="데블스 플랜 성우 보이스 모드 전환">
-                    🎙️ 데블스 플랜 성우 (AI)
+                <button id="btn-voice-mode" class="px-3 py-1.5 rounded bg-[#D4AF37]/20 border border-[#D4AF37]/60 text-[#F5D77F] hover:bg-[#D4AF37]/30 transition" title="윈도우 내장 남자 성우 보이스 모드 전환">
+                    🎙️ 윈도우 남자 성우
                 </button>
                 <button id="btn-sfx-toggle" class="px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 text-gray-200 transition">
                     🔊 효과음 ON
@@ -772,24 +773,23 @@
     <script>
         /**
          * ============================================================================
-         * 1. 장면 타임라인 & 데블스 플랜 성우 내레이션 대본 데이터
+         * 1. 장면 타임라인 & 내레이션 대본 데이터
          * ============================================================================
          */
         const SCENES_DATA = [
             {
                 id: 'scene-0',
-                duration: 8500, // 8.5초
+                duration: 8500,
                 isCrimson: false,
                 subtitles: [
                     { at: 400, text: "설계된 확률의 게임..." },
                     { at: 3200, text: "지금부터, 혜수스 플랜의 첫 번째 시뮬레이션을 시작합니다." }
                 ],
-                ttsPrompt: "낮고 묵직하며 서늘하고 권위 있는 톤의 남성 성우 목소리로, 또박또박 냉철하게 말하듯 읽어주세요: 설계된 확률의 게임. 지금부터, 혜수스 플랜의 첫 번째 시뮬레이션을 시작합니다.",
                 plainText: "설계된 확률의 게임. 지금부터, 혜수스 플랜의 첫 번째 시뮬레이션을 시작합니다."
             },
             {
                 id: 'scene-1',
-                duration: 15500, // 15.5초
+                duration: 15500,
                 isCrimson: false,
                 subtitles: [
                     { at: 200, text: "이 공간에는 다섯 가지 역할이 존재합니다." },
@@ -797,54 +797,49 @@
                     { at: 7800, text: "파산자에게 자금을 빌려주는 대부업자 2명, 승리를 과시하며 배팅을 유도하는 유인책 4명." },
                     { at: 12000, text: "그리고 나머지 인원은 모두 일반 플레이어입니다." }
                 ],
-                ttsPrompt: "차갑고 긴장감 넘치는 서바이벌 게임 마스터 남성 성우의 중저음 목소리로 읽어주세요: 이 공간에는 다섯 가지 역할이 존재합니다. 판을 설계하는 하우스 주인 1명, 게임을 진행하는 딜러 3명, 파산자에게 자금을 빌려주는 대부업자 2명, 승리를 과시하며 배팅을 유도하는 유인책 및 플레이어 4명, 그리고 나머지 인원은 모두 일반 플레이어입니다.",
                 plainText: "이 공간에는 다섯 가지 역할이 존재합니다. 판을 설계하는 하우스 주인 1명, 게임을 진행하는 딜러 3명, 파산자에게 자금을 빌려주는 대부업자 2명, 승리를 과시하며 배팅을 유도하는 유인책 및 플레이어 4명, 그리고 나머지 인원은 모두 일반 플레이어입니다."
             },
             {
                 id: 'scene-2',
-                duration: 14500, // 14.5초 (초기 자본 10만 포인트 & 역할카드·금액 확인 장면)
+                duration: 14500,
                 isCrimson: false,
                 subtitles: [
                     { at: 200, text: "게임 시작 전, 하우스 주인을 제외한 모든 참가자에게" },
                     { at: 3800, text: "초기 자본 각 10만 포인트가 지급됩니다." },
                     { at: 7600, text: "지금 즉시 지급받은 역할 카드와 초기 자본 10만 포인트를 확인하십시오." }
                 ],
-                ttsPrompt: "낮고 단호하며 무게감 있는 남성 성우 톤으로 규칙을 공지하듯 읽어주세요: 게임 시작 전, 하우스 주인을 제외한 모든 참가자에게 초기 자본 각 10만 포인트가 지급됩니다. 지금 즉시 지급받은 역할 카드와 초기 자본 10만 포인트를 확인하십시오.",
                 plainText: "게임 시작 전, 하우스 주인을 제외한 모든 참가자에게 초기 자본 각 10만 포인트가 지급됩니다. 지금 즉시 지급받은 역할 카드와 초기 자본 10만 포인트를 확인하십시오."
             },
             {
                 id: 'scene-3',
-                duration: 16500, // 16.5초
+                duration: 16500,
                 isCrimson: false,
                 subtitles: [
                     { at: 200, text: "모든 플레이어는 10만 포인트를 가지고 세 가지 게임에 참여합니다." },
                     { at: 4200, text: "소액 배팅의 주사위 홀짝, 중간 단위의 동전 던지기, 그리고 고액 배팅이 걸린 원판 돌리기." },
                     { at: 9500, text: "세 게임은 각각 다른 배팅 금액이 적용되며, 모든 거래는 통합 장부에 기록됩니다." }
                 ],
-                ttsPrompt: "냉정하고 명료한 서바이벌 게임 안내 성우의 굵은 중저음으로 읽어주세요: 모든 플레이어는 10만 포인트를 가지고 세 가지 게임에 참여합니다. 소액 배팅의 주사위 홀짝, 중간 단위의 동전 던지기, 그리고 고액 배팅이 걸린 원판 돌리기. 세 게임은 각각 다른 배팅 금액이 적용되며, 모든 거래는 통합 장부에 기록됩니다.",
                 plainText: "모든 플레이어는 10만 포인트를 가지고 세 가지 게임에 참여합니다. 소액 배팅의 주사위 홀짝, 중간 단위의 동전 던지기, 그리고 고액 배팅이 걸린 원판 돌리기. 세 게임은 각각 다른 배팅 금액이 적용되며, 모든 거래는 통합 장부에 기록됩니다."
             },
             {
                 id: 'scene-4',
-                duration: 14000, // 14.0초
+                duration: 14000,
                 isCrimson: true,
                 subtitles: [
                     { at: 200, text: "10만 포인트를 모두 잃으면 대부업자에게 돈을 빌려 게임을 이어갈 수 있습니다." },
                     { at: 5000, text: "하지만 명심하십시오. 모든 게임의 기댓값은 이미 설계되어 있습니다." },
                     { at: 9500, text: "당신이 돈을 따는 순간조차, 이 판은 이미 설계되어 있습니다." }
                 ],
-                ttsPrompt: "서늘하고 압도적인 카리스마를 지닌 남성 성우의 낮은 저음으로, 마지막 문장을 특히 무게감 있게 읽어주세요: 10만 포인트를 모두 잃으면 대부업자에게 돈을 빌려 게임을 이어갈 수 있습니다. 하지만 명심하십시오. 모든 게임의 기댓값은 이미 설계되어 있습니다. 당신이 돈을 따는 순간조차, 이 판은 이미 설계되어 있습니다.",
                 plainText: "10만 포인트를 모두 잃으면 대부업자에게 돈을 빌려 게임을 이어갈 수 있습니다. 하지만 명심하십시오. 모든 게임의 기댓값은 이미 설계되어 있습니다. 당신이 돈을 따는 순간조차, 이 판은 이미 설계되어 있습니다."
             },
             {
                 id: 'scene-5',
-                duration: 9000, // 9.0초
+                duration: 9000,
                 isCrimson: false,
                 subtitles: [
                     { at: 200, text: "역할 카드와 10만 포인트를 다시 한번 확인하십시오." },
                     { at: 3800, text: "혜수스 플랜, 첫 번째 라운드를 시작합니다." }
                 ],
-                ttsPrompt: "긴장감이 최고조에 달한 순간, 낮고 단단한 남성 성우의 목소리로 선언하듯 읽어주세요: 역할 카드와 10만 포인트를 다시 한번 확인하십시오. 혜수스 플랜, 첫 번째 라운드를 시작합니다.",
                 plainText: "역할 카드와 10만 포인트를 다시 한번 확인하십시오. 혜수스 플랜, 첫 번째 라운드를 시작합니다."
             }
         ];
@@ -853,7 +848,7 @@
 
         /**
          * ============================================================================
-         * 2. Web Audio API 시네마틱 사운드 엔진 (외부 파일 없이 실시간 합성)
+         * 2. Web Audio API 시네마틱 사운드 엔진
          * ============================================================================
          */
         class CinematicSoundEngine {
@@ -862,18 +857,19 @@
                 this.enabled = true;
             }
 
-            init() {
+            async init() {
                 if (!this.ctx) {
                     const AudioContext = window.AudioContext || window.webkitAudioContext;
                     this.ctx = new AudioContext();
                 }
                 if (this.ctx.state === 'suspended') {
-                    this.ctx.resume();
+                    await this.ctx.resume().catch(() => {});
                 }
+                return this.ctx.state === 'running';
             }
 
             playBraam(isCrimson = false) {
-                if (!this.enabled || !this.ctx) return;
+                if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
                 const now = this.ctx.currentTime;
 
                 const osc1 = this.ctx.createOscillator();
@@ -911,7 +907,7 @@
             }
 
             playTick(accent = false) {
-                if (!this.enabled || !this.ctx) return;
+                if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
                 const now = this.ctx.currentTime;
 
                 const osc = this.ctx.createOscillator();
@@ -932,7 +928,7 @@
             }
 
             playChime() {
-                if (!this.enabled || !this.ctx) return;
+                if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
                 const now = this.ctx.currentTime;
 
                 const osc = this.ctx.createOscillator();
@@ -958,702 +954,35 @@
 
         /**
          * ============================================================================
-         * 3. 데블스 플랜 성우 보이스 엔진 (Gemini TTS 중저음 'Charon'/'Orus' + 브라우저 백업)
+         * 3. 윈도우 내장 남자 성우 보이스 엔진 (Web Speech API)
          * ============================================================================
          */
-        class DevilsPlanVoiceEngine {
+        class WindowsMaleVoiceEngine {
             constructor() {
-                // mode: 'ai' (Gemini 2.5 Flash TTS Charon 보이스 + 실패 시 중저음 브라우저 TTS 자동 전환)
-                //       'browser' (브라우저 내장 중저음 TTS 강제 사용)
-                //       'mute' (음소거)
-                this.mode = 'ai';
-                this.audioCache = new Map(); // sceneIndex -> audioUrl
-                this.currentAudio = null;
-                this.browserVoice = null;
-                this.requestToken = 0;
-                this.initBrowserVoices();
+                // mode: 'male' (윈도우 한국어 남자 성우 중저음), 'mute' (음소거)
+                this.mode = 'male';
+                this.maleVoice = null;
+                this.fallbackKoVoice = null;
+                this.initVoices();
             }
 
-            initBrowserVoices() {
+            initVoices() {
                 if (!('speechSynthesis' in window)) return;
-                const loadVoices = () => {
+
+                const pickVoices = () => {
                     const voices = window.speechSynthesis.getVoices();
-                    // 한국어 남성/중저음 음성 우선 탐색
-                    this.browserVoice = voices.find(v =>
-                        v.lang.includes('ko') &&
-                        (v.name.includes('InJoon') || v.name.includes('Hyunsu') || v.name.includes('Male') || v.name.includes('남성'))
-                    ) || voices.find(v => v.lang.includes('ko')) || null;
-                };
-                loadVoices();
-                window.speechSynthesis.onvoiceschanged = loadVoices;
-            }
-
-            // Raw signed PCM16 데이터를 WAV Blob으로 변환
-            pcmToWav(pcm16Array, sampleRate) {
-                const numChannels = 1;
-                const byteRate = sampleRate * numChannels * 2;
-                const blockAlign = numChannels * 2;
-                const dataSize = pcm16Array.length * 2;
-                const buffer = new ArrayBuffer(44 + dataSize);
-                const view = new DataView(buffer);
-
-                const writeString = (offset, str) => {
-                    for (let i = 0; i < str.length; i++) {
-                        view.setUint8(offset + i, str.charCodeAt(i));
-                    }
-                };
-
-                writeString(0, 'RIFF');
-                view.setUint32(4, 36 + dataSize, true);
-                writeString(8, 'WAVE');
-                writeString(12, 'fmt ');
-                view.setUint32(16, 16, true);
-                view.setUint16(20, 1, true); // PCM
-                view.setUint16(22, numChannels, true);
-                view.setUint32(24, sampleRate, true);
-                view.setUint32(28, byteRate, true);
-                view.setUint16(32, blockAlign, true);
-                view.setUint16(34, 16, true);
-                writeString(36, 'data');
-                view.setUint32(40, dataSize, true);
-
-                let offset = 44;
-                for (let i = 0; i < pcm16Array.length; i++, offset += 2) {
-                    view.setInt16(offset, pcm16Array[i], true);
-                }
-
-                return new Blob([buffer], { type: 'audio/wav' });
-            }
-
-            base64ToArrayBuffer(base64) {
-                const binaryString = atob(base64);
-                const len = binaryString.length;
-                const bytes = new Uint8Array(len);
-                for (let i = 0; i < len; i++) {
-                    bytes[i] = binaryString.charCodeAt(i);
-                }
-                return bytes.buffer;
-            }
-
-            async fetchGeminiVoice(sceneIndex) {
-                if (this.audioCache.has(sceneIndex)) {
-                    return this.audioCache.get(sceneIndex);
-                }
-
-                const scene = SCENES_DATA[sceneIndex];
-                const apiKey = "";
-                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
-
-                const payload = {
-                    contents: [{
-                        parts: [{ text: scene.ttsPrompt }]
-                    }],
-                    generationConfig: {
-                        responseModalities: ["AUDIO"],
-                        speechConfig: {
-                            voiceConfig: {
-                                // 'Charon' 또는 'Orus': 깊고 권위 있으며 서늘한 데블스 플랜 성우 톤에 최적화된 보이스
-                                prebuiltVoiceConfig: { voiceName: "Charon" }
-                            }
-                        }
-                    },
-                    model: "gemini-2.5-flash-preview-tts"
-                };
-
-                const maxRetries = 3;
-                for (let attempt = 0; attempt < maxRetries; attempt++) {
-                    try {
-                        const response = await fetch(apiUrl, {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(payload)
-                        });
-
-                        if (!response.ok) throw new Error('TTS API response error');
-
-                        const result = await response.json();
-                        const part = result?.candidates?.[0]?.content?.parts?.[0];
-                        const audioData = part?.inlineData?.data;
-                        const mimeType = part?.inlineData?.mimeType;
-
-                        if (audioData && mimeType && mimeType.startsWith("audio/")) {
-                            const rateMatch = mimeType.match(/rate=(\d+)/);
-                            const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
-                            const pcmBuffer = this.base64ToArrayBuffer(audioData);
-                            const pcm16 = new Int16Array(pcmBuffer);
-                            const wavBlob = this.pcmToWav(pcm16, sampleRate);
-                            const audioUrl = URL.createObjectURL(wavBlob);
-                            this.audioCache.set(sceneIndex, audioUrl);
-                            return audioUrl;
-                        }
-                    } catch (err) {
-                        if (attempt < maxRetries - 1) {
-                            await new Promise(r => setTimeout(r, Math.pow(2, attempt) * 1000));
-                        }
-                    }
-                }
-                return null;
-            }
-
-            // 다음 장면 음성을 미리 백그라운드에서 생성해 끊김 없는 전환 보장
-            preloadScene(sceneIndex) {
-                if (this.mode === 'ai' && sceneIndex < SCENES_DATA.length && !this.audioCache.has(sceneIndex)) {
-                    this.fetchGeminiVoice(sceneIndex).catch(() => {});
-                }
-            }
-
-            speakBrowserDeepVoice(text) {
-                if (!('speechSynthesis' in window)) return;
-                window.speechSynthesis.cancel();
-                const utter = new SpeechSynthesisUtterance(text);
-                if (this.browserVoice) utter.voice = this.browserVoice;
-                utter.lang = 'ko-KR';
-                // 데블스 플랜 성우 특유의 낮고 묵직한 피치와 절제된 속도 설정
-                utter.pitch = 0.72;
-                utter.rate = 1.0;
-                utter.volume = 1.0;
-                window.speechSynthesis.speak(utter);
-            }
-
-            async playSceneNarration(sceneIndex) {
-                this.stop();
-                if (this.mode === 'mute') return;
-
-                const token = ++this.requestToken;
-                const scene = SCENES_DATA[sceneIndex];
-
-                // 다음 장면 미리 프리로딩
-                this.preloadScene(sceneIndex + 1);
-
-                if (this.mode === 'ai') {
-                    const hudStatus = document.getElementById('hud-voice-status');
-                    if (hudStatus) hudStatus.textContent = 'VOICE : LOADING AI...';
-
-                    const audioUrl = await this.fetchGeminiVoice(sceneIndex);
-                    if (token !== this.requestToken || !isPlaying) return;
-
-                    if (audioUrl) {
-                        if (hudStatus) hudStatus.textContent = 'VOICE : DEVIL\'S PLAN AI';
-                        const audio = new Audio(audioUrl);
-                        audio.playbackRate = 0.96; // 미세하게 낮춰 더욱 중후하고 무게감 있는 성우 질감 연출
-                        this.currentAudio = audio;
-                        audio.play().catch(() => {
-                            this.speakBrowserDeepVoice(scene.plainText);
-                        });
-                        return;
-                    } else {
-                        if (hudStatus) hudStatus.textContent = 'VOICE : DEEP TTS';
-                    }
-                }
-
-                // AI 음성 호출 불가 환경이거나 브라우저 TTS 모드일 때 중저음 음성 재생
-                this.speakBrowserDeepVoice(scene.plainText);
-            }
-
-            pause() {
-                if (this.currentAudio && !this.currentAudio.paused) {
-                    this.currentAudio.pause();
-                }
-                if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
-                    window.speechSynthesis.pause();
-                }
-            }
-
-            resume() {
-                if (this.currentAudio && this.currentAudio.paused) {
-                    this.currentAudio.play().catch(() => {});
-                }
-                if ('speechSynthesis' in window && window.speechSynthesis.paused) {
-                    window.speechSynthesis.resume();
-                }
-            }
-
-            stop() {
-                this.requestToken++;
-                if (this.currentAudio) {
-                    this.currentAudio.pause();
-                    this.currentAudio.currentTime = 0;
-                    this.currentAudio = null;
-                }
-                if ('speechSynthesis' in window) {
-                    window.speechSynthesis.cancel();
-                }
-            }
-        }
-
-        const narrator = new DevilsPlanVoiceEngine();
-
-        /**
-         * ============================================================================
-         * 4. HTML5 Canvas 3D 와이어프레임 & 기하학 비주얼 애니메이션
-         * ============================================================================
-         */
-        const canvas = document.getElementById('bg-canvas');
-        const ctx = canvas.getContext('2d');
-        let width, height;
-        let currentThemeCrimson = false;
-
-        function resizeCanvas() {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        // 정팔면체(Octahedron) & 정십이면체 느낌의 3D 와이어프레임 정점 생성
-        const vertices = [
-            [0, -1.35, 0], [0, 1.35, 0],
-            [1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1],
-            [0.7, 0.7, 0.7], [-0.7, 0.7, 0.7], [0.7, -0.7, 0.7], [-0.7, -0.7, 0.7],
-            [0.7, 0.7, -0.7], [-0.7, 0.7, -0.7], [0.7, -0.7, -0.7], [-0.7, -0.7, -0.7]
-        ];
-
-        const edges = [
-            [0,2],[0,3],[0,4],[0,5],[1,2],[1,3],[1,4],[1,5],
-            [2,4],[4,3],[3,5],[5,2],
-            [6,7],[7,11],[11,10],[10,6],
-            [8,9],[9,13],[13,12],[12,8],
-            [6,8],[7,9],[10,12],[11,13],
-            [0,6],[0,7],[0,10],[0,11],[1,8],[1,9],[1,12],[1,13]
-        ];
-
-        // 부유하는 금빛 입자
-        const particles = Array.from({ length: 55 }, () => ({
-            x: Math.random() * 2000,
-            y: Math.random() * 1200,
-            size: Math.random() * 2 + 0.5,
-            speedY: -(Math.random() * 0.35 + 0.1),
-            alpha: Math.random() * 0.6 + 0.15
-        }));
-
-        let angleX = 0;
-        let angleY = 0;
-
-        function drawBackground(timestamp) {
-            ctx.clearRect(0, 0, width, height);
-
-            const cx = width / 2;
-            const cy = height / 2;
-            const baseScale = Math.min(width, height) * 0.28;
-
-            const primaryColor = currentThemeCrimson ? 'rgba(217, 43, 43,' : 'rgba(212, 175, 55,';
-
-            // 1. 미세한 정밀 그리드 배경
-            ctx.strokeStyle = primaryColor + '0.045)';
-            ctx.lineWidth = 1;
-            const gridSize = 64;
-            for (let x = (cx % gridSize); x < width; x += gridSize) {
-                ctx.beginPath();
-                ctx.moveTo(x, 0);
-                ctx.lineTo(x, height);
-                ctx.stroke();
-            }
-            for (let y = (cy % gridSize); y < height; y += gridSize) {
-                ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.lineTo(width, y);
-                ctx.stroke();
-            }
-
-            // 2. 회전하는 외곽 시계 눈금 링 (데블스 플랜 시그니처)
-            const ringRadius = Math.min(width, height) * 0.41;
-            ctx.save();
-            ctx.translate(cx, cy);
-            ctx.rotate(timestamp * 0.00008);
-            ctx.strokeStyle = primaryColor + '0.16)';
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            ctx.arc(0, 0, ringRadius, 0, Math.PI * 2);
-            ctx.stroke();
-
-            // 60개 눈금
-            for (let i = 0; i < 60; i++) {
-                const theta = (i / 60) * Math.PI * 2;
-                const inner = i % 5 === 0 ? ringRadius - 14 : ringRadius - 6;
-                ctx.beginPath();
-                ctx.moveTo(Math.cos(theta) * inner, Math.sin(theta) * inner);
-                ctx.lineTo(Math.cos(theta) * ringRadius, Math.sin(theta) * ringRadius);
-                ctx.strokeStyle = i % 5 === 0 ? primaryColor + '0.35)' : primaryColor + '0.14)';
-                ctx.stroke();
-            }
-            ctx.restore();
-
-            // 3. 3D 와이어프레임 다면체 렌더링
-            angleY += 0.0045;
-            angleX = Math.sin(timestamp * 0.0005) * 0.35;
-
-            const projected = vertices.map(([x, y, z]) => {
-                // Y축 회전
-                const cosY = Math.cos(angleY), sinY = Math.sin(angleY);
-                const x1 = x * cosY - z * sinY;
-                const z1 = z * cosY + x * sinY;
-
-                // X축 회전
-                const cosX = Math.cos(angleX), sinX = Math.sin(angleX);
-                const y2 = y * cosX - z1 * sinX;
-                const z2 = z1 * cosX + y * sinX;
-
-                const perspective = 3.2 / (3.2 + z2);
-                return {
-                    px: cx + x1 * baseScale * perspective,
-                    py: cy + y2 * baseScale * perspective
-                };
-            });
-
-            ctx.strokeStyle = primaryColor + '0.16)';
-            ctx.lineWidth = 1.1;
-            edges.forEach(([i, j]) => {
-                ctx.beginPath();
-                ctx.moveTo(projected[i].px, projected[i].py);
-                ctx.lineTo(projected[j].px, projected[j].py);
-                ctx.stroke();
-            });
-
-            // 꼭짓점 노드 빛남
-            projected.forEach(p => {
-                ctx.fillStyle = primaryColor + '0.45)';
-                ctx.beginPath();
-                ctx.arc(p.px, p.py, 2.2, 0, Math.PI * 2);
-                ctx.fill();
-            });
-
-            // 4. 부유하는 미세 파티클
-            particles.forEach(pt => {
-                pt.y += pt.speedY;
-                if (pt.y < 0) {
-                    pt.y = height;
-                    pt.x = Math.random() * width;
-                }
-                ctx.fillStyle = primaryColor + pt.alpha + ')';
-                ctx.beginPath();
-                ctx.arc(pt.x % width, pt.y, pt.size, 0, Math.PI * 2);
-                ctx.fill();
-            });
-
-            requestAnimationFrame(drawBackground);
-        }
-        requestAnimationFrame(drawBackground);
-
-        /**
-         * ============================================================================
-         * 5. 타임라인 시퀀서 및 UI 제어 로직
-         * ============================================================================
-         */
-        let isPlaying = false;
-        let currentSceneIdx = 0;
-        let sceneElapsed = 0;
-        let lastFrameTime = null;
-        let lastTickSecond = -1;
-        let activeTimers = [];
-
-        const sceneElements = SCENES_DATA.map(s => document.getElementById(s.id));
-        const subtitleBox = document.getElementById('subtitle-text');
-        const progressBar = document.getElementById('progress-bar');
-        const hudSceneIndicator = document.getElementById('hud-scene-indicator');
-        const hudTimer = document.getElementById('hud-timer');
-        const btnPlayPause = document.getElementById('btn-play-pause');
-
-        function clearSceneTimers() {
-            activeTimers.forEach(t => clearTimeout(t));
-            activeTimers = [];
-        }
-
-        function formatTime(ms) {
-            const totalSec = Math.floor(ms / 1000);
-            const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
-            const s = String(totalSec % 60).padStart(2, '0');
-            return `${m}:${s}`;
-        }
-
-        // 특정 장면 활성화
-        function activateScene(index, playAudio = true) {
-            if (index < 0) index = 0;
-            if (index >= SCENES_DATA.length) {
-                // 영상 종료 상태
-                isPlaying = false;
-                btnPlayPause.textContent = '▶ 다시 재생';
-                narrator.stop();
-                return;
-            }
-
-            clearSceneTimers();
-            currentSceneIdx = index;
-            sceneElapsed = 0;
-            lastTickSecond = -1;
-
-            const sceneData = SCENES_DATA[index];
-            currentThemeCrimson = sceneData.isCrimson;
-
-            // HUD 업데이트
-            hudSceneIndicator.textContent = `SCENE 0${index + 1} / 0${SCENES_DATA.length}`;
-            document.querySelectorAll('.scene-jump-btn').forEach((btn, idx) => {
-                if (idx === index) {
-                    btn.classList.add('border-[#D4AF37]', 'text-[#F5D77F]', 'bg-[#D4AF37]/15');
-                } else {
-                    btn.classList.remove('border-[#D4AF37]', 'text-[#F5D77F]', 'bg-[#D4AF37]/15');
-                }
-            });
-
-            // 모든 장면 숨기고 현재 장면만 표시
-            sceneElements.forEach((el, idx) => {
-                if (idx === index) {
-                    el.classList.add('active');
-                    const items = el.querySelectorAll('.stagger-item');
-                    items.forEach(item => {
-                        item.classList.remove('revealed');
-                        const delay = parseInt(item.getAttribute('data-delay') || '200', 10);
-                        const timer = setTimeout(() => {
-                            item.classList.add('revealed');
-                            if (isPlaying) soundEngine.playChime();
-                        }, delay);
-                        activeTimers.push(timer);
-                    });
-                } else {
-                    el.classList.remove('active');
-                }
-            });
-
-            // 자막 스케줄링
-            subtitleBox.style.opacity = '0';
-            sceneData.subtitles.forEach(sub => {
-                const subTimer = setTimeout(() => {
-                    subtitleBox.textContent = sub.text;
-                    subtitleBox.style.opacity = '1';
-                }, sub.at);
-                activeTimers.push(subTimer);
-            });
-
-            // 마지막 장면(SCENE 5) 카운트다운 연출
-            if (index === SCENES_DATA.length - 1) {
-                runFinalCountdown();
-            }
-
-            // 사운드 타격음 및 데블스 플랜 성우 내레이션 실행
-            if (playAudio && isPlaying) {
-                soundEngine.playBraam(sceneData.isCrimson);
-                narrator.playSceneNarration(index);
-            }
-        }
-
-        function runFinalCountdown() {
-            const cdEl = document.getElementById('countdown-display');
-            const steps = [
-                { at: 2000, label: '3', color: 'gold-text-glow' },
-                { at: 3500, label: '2', color: 'gold-text-glow' },
-                { at: 5000, label: '1', color: 'crimson-text-glow' },
-                { at: 6500, label: 'GAME START', color: 'gold-text-glow' }
-            ];
-
-            cdEl.innerHTML = `<span class="font-cinzel text-6xl sm:text-7xl md:text-8xl font-black gold-text-glow tracking-widest">READY</span>`;
-
-            steps.forEach((step) => {
-                const t = setTimeout(() => {
-                    const sizeClass = step.label === 'GAME START'
-                        ? 'text-5xl sm:text-7xl md:text-8xl'
-                        : 'text-7xl sm:text-8xl md:text-9xl';
-                    cdEl.innerHTML = `<span class="countdown-number font-cinzel ${sizeClass} font-black ${step.color} tracking-widest">${step.label}</span>`;
-                    if (isPlaying) {
-                        if (step.label === 'GAME START') {
-                            soundEngine.playBraam(false);
-                        } else {
-                            soundEngine.playTick(true);
-                        }
-                    }
-                }, step.at);
-                activeTimers.push(t);
-            });
-        }
-
-        // 메인 타임라인 루프
-        function updateLoop(now) {
-            if (!lastFrameTime) lastFrameTime = now;
-            const dt = now - lastFrameTime;
-            lastFrameTime = now;
-
-            if (isPlaying) {
-                sceneElapsed += dt;
-                const currentScene = SCENES_DATA[currentSceneIdx];
-
-                // 매초 시계 초침 사운드
-                const currentSec = Math.floor(sceneElapsed / 1000);
-                if (currentSec !== lastTickSecond) {
-                    lastTickSecond = currentSec;
-                    soundEngine.playTick(currentSec % 4 === 0);
-                }
-
-                // 전체 경과 시간 및 프로그레스 바 계산
-                const previousScenesDuration = SCENES_DATA
-                    .slice(0, currentSceneIdx)
-                    .reduce((acc, s) => acc + s.duration, 0);
-                const totalElapsed = Math.min(previousScenesDuration + sceneElapsed, TOTAL_DURATION);
-
-                hudTimer.textContent = formatTime(totalElapsed);
-                progressBar.style.width = `${(totalElapsed / TOTAL_DURATION) * 100}%`;
-
-                // 다음 장면으로 자동 전환
-                if (sceneElapsed >= currentScene.duration) {
-                    if (currentSceneIdx < SCENES_DATA.length - 1) {
-                        activateScene(currentSceneIdx + 1, true);
-                    } else {
-                        isPlaying = false;
-                        btnPlayPause.textContent = '▶ 다시 재생';
-                    }
-                }
-            }
-
-            requestAnimationFrame(updateLoop);
-        }
-        requestAnimationFrame(updateLoop);
-
-        /**
-         * ============================================================================
-         * 6. 사용자 인터랙션 & 단축키 바인딩
-         * ============================================================================
-         */
-        const startOverlay = document.getElementById('start-overlay');
-        const btnLaunch = document.getElementById('btn-launch');
-
-        function startBriefing() {
-            soundEngine.init();
-            startOverlay.classList.add('fade-out');
-            isPlaying = true;
-            btnPlayPause.textContent = '❚❚ 일시정지';
-            activateScene(0, true);
-        }
-
-        btnLaunch.addEventListener('click', startBriefing);
-
-        // 일시정지 / 재생 토글
-        function togglePlayPause() {
-            if (!startOverlay.classList.contains('fade-out')) {
-                startBriefing();
-                return;
-            }
-            soundEngine.init();
-            if (currentSceneIdx === SCENES_DATA.length - 1 && sceneElapsed >= SCENES_DATA[currentSceneIdx].duration) {
-                isPlaying = true;
-                btnPlayPause.textContent = '❚❚ 일시정지';
-                activateScene(0, true);
-                return;
-            }
-
-            isPlaying = !isPlaying;
-            if (isPlaying) {
-                btnPlayPause.textContent = '❚❚ 일시정지';
-                narrator.resume();
-            } else {
-                btnPlayPause.textContent = '▶ 계속 재생';
-                narrator.pause();
-            }
-        }
-
-        btnPlayPause.addEventListener('click', togglePlayPause);
-
-        document.getElementById('btn-prev').addEventListener('click', () => {
-            soundEngine.init();
-            isPlaying = true;
-            btnPlayPause.textContent = '❚❚ 일시정지';
-            activateScene(Math.max(0, currentSceneIdx - 1), true);
-        });
-
-        document.getElementById('btn-next').addEventListener('click', () => {
-            soundEngine.init();
-            isPlaying = true;
-            btnPlayPause.textContent = '❚❚ 일시정지';
-            activateScene(Math.min(SCENES_DATA.length - 1, currentSceneIdx + 1), true);
-        });
-
-        document.getElementById('btn-restart').addEventListener('click', () => {
-            soundEngine.init();
-            isPlaying = true;
-            btnPlayPause.textContent = '❚❚ 일시정지';
-            activateScene(0, true);
-        });
-
-        // 하단 장면 점프 버튼
-        document.querySelectorAll('.scene-jump-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                soundEngine.init();
-                const targetScene = parseInt(btn.getAttribute('data-scene') || '0', 10);
-                isPlaying = true;
-                btnPlayPause.textContent = '❚❚ 일시정지';
-                activateScene(targetScene, true);
-            });
-        });
-
-        // 성우 보이스 모드 순환 (AI 데블스 플랜 성우 -> 브라우저 중저음 TTS -> 음소거)
-        const btnVoiceMode = document.getElementById('btn-voice-mode');
-        const hudVoiceStatus = document.getElementById('hud-voice-status');
-        btnVoiceMode.addEventListener('click', () => {
-            if (narrator.mode === 'ai') {
-                narrator.mode = 'browser';
-                btnVoiceMode.textContent = '🗣️ 중저음 TTS (기본)';
-                if (hudVoiceStatus) hudVoiceStatus.textContent = 'VOICE : DEEP TTS';
-                if (isPlaying) narrator.playSceneNarration(currentSceneIdx);
-            } else if (narrator.mode === 'browser') {
-                narrator.mode = 'mute';
-                btnVoiceMode.textContent = '🔇 내레이션 OFF';
-                btnVoiceMode.classList.remove('text-[#F5D77F]', 'border-[#D4AF37]/60');
-                if (hudVoiceStatus) hudVoiceStatus.textContent = 'VOICE : MUTED';
-                narrator.stop();
-            } else {
-                narrator.mode = 'ai';
-                btnVoiceMode.textContent = '🎙️ 데블스 플랜 성우 (AI)';
-                btnVoiceMode.classList.add('text-[#F5D77F]', 'border-[#D4AF37]/60');
-                if (hudVoiceStatus) hudVoiceStatus.textContent = 'VOICE : DEVIL\'S PLAN AI';
-                if (isPlaying) narrator.playSceneNarration(currentSceneIdx);
-            }
-        });
-
-        // 효과음 ON/OFF
-        const btnSfxToggle = document.getElementById('btn-sfx-toggle');
-        btnSfxToggle.addEventListener('click', () => {
-            soundEngine.enabled = !soundEngine.enabled;
-            btnSfxToggle.textContent = soundEngine.enabled ? '🔊 효과음 ON' : '🔈 효과음 OFF';
-        });
-
-        // 전체화면 전환
-        const btnFullscreen = document.getElementById('btn-fullscreen');
-        btnFullscreen.addEventListener('click', () => {
-            if (!document.fullscreenElement) {
-                document.documentElement.requestFullscreen().catch(() => {});
-            } else {
-                document.exitFullscreen().catch(() => {});
-            }
-        });
-
-        // 키보드 단축키 (Space: 일시정지/재생, Left/Right: 장면 이동)
-        window.addEventListener('keydown', (e) => {
-            if (e.code === 'Space') {
-                e.preventDefault();
-                togglePlayPause();
-            } else if (e.code === 'ArrowRight') {
-                e.preventDefault();
-                soundEngine.init();
-                isPlaying = true;
-                btnPlayPause.textContent = '❚❚ 일시정지';
-                activateScene(Math.min(SCENES_DATA.length - 1, currentSceneIdx + 1), true);
-            } else if (e.code === 'ArrowLeft') {
-                e.preventDefault();
-                soundEngine.init();
-                isPlaying = true;
-                btnPlayPause.textContent = '❚❚ 일시정지';
-                activateScene(Math.max(0, currentSceneIdx - 1), true);
-            }
-        });
-
-        // 마우스 움직임 없을 때 하단 컨트롤 바 자동 숨김 (몰입감 극대화)
-        let hideControlsTimer;
-        const controlBar = document.getElementById('control-bar');
-        window.addEventListener('mousemove', () => {
-            controlBar.classList.remove('hidden-controls');
-            clearTimeout(hideControlsTimer);
-            if (isPlaying) {
-                hideControlsTimer = setTimeout(() => {
-                    controlBar.classList.add('hidden-controls');
-                }, 3200);
-            }
-        });
-    </script>
-</body>
-</html>
+                    if (!voices || voices.length === 0) return;
+
+                    const koVoices = voices.filter(v =>
+                        (v.lang && v.lang.toLowerCase().startsWith('ko')) ||
+                        /korean|한국어|injoon|hyunsu|jimin|seoyeon|sunhi/i.test(v.name)
+                    );
+
+                    // 윈도우/OS 한국어 남자 음성 우선 매칭 (Hyunsu, InJoon, Male, 남성 등)
+                    const maleKeywords = ['hyunsu', 'injoon', 'male', '남성', 'man', 'jun', 'minho', 'jong'];
+                    const femaleKeywords = ['sunhi', 'heami', 'jiyeon', 'yuna', 'seoyeon', 'female', '여성', 'woman'];
+
+                    this.maleVoice =
+                        koVoices.find(v => maleKeywords.some(k => v.name.toLowerCase().includes(k))) ||
+                        voices.find(v =>
+                            v.lang && v.lang
